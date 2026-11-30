@@ -1,4 +1,3 @@
-import type { Database } from '@kickoff/shared';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
@@ -22,7 +21,7 @@ export async function createClient() {
   const cookieStore = await cookies();
   const { url, anonKey } = requireEnv();
 
-  return createServerClient<Database>(url, anonKey, {
+  return createServerClient(url, anonKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();

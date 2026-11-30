@@ -1,5 +1,5 @@
 import { localeFromTag, translate } from '@kickoff/shared';
-import { useTenantDisplay } from './queries/tenant';
+import { useTenantDisplay } from './display';
 
 /**
  * The app's translator (C10.2, GAP-05).

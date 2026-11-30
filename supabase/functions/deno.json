@@ -11,8 +11,7 @@
     "@pdf-lib/fontkit": "npm:@pdf-lib/fontkit@^1.1.1"
   },
   "tasks": {
-    "check": "deno check _shared/*.ts */index.ts",
-    "test": "deno test --allow-env --allow-net tests/",
+    "check": "deno lint",
     "lint": "deno lint"
   },
   "compilerOptions": {

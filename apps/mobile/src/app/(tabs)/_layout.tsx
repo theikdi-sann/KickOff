@@ -1,5 +1,5 @@
 import { Redirect, Tabs } from 'expo-router';
-import { Home, Ticket, UserRound } from 'lucide-react-native';
+import { Home, UserRound } from 'lucide-react-native';
 import { StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '@/lib/store';
@@ -40,15 +40,6 @@ export default function TabsLayout() {
           tabBarAccessibilityLabel: 'Home tab',
           tabBarButtonTestID: 'tab-home',
           tabBarIcon: ({ color, size }) => <Home color={color} size={size - 2} strokeWidth={2.2} />,
-        }}
-      />
-      <Tabs.Screen
-        name="tickets"
-        options={{
-          title: 'Tickets',
-          tabBarAccessibilityLabel: 'Tickets tab',
-          tabBarButtonTestID: 'tab-tickets',
-          tabBarIcon: ({ color, size }) => <Ticket color={color} size={size - 2} strokeWidth={2.2} />,
         }}
       />
       <Tabs.Screen

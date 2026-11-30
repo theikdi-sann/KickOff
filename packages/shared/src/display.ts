@@ -1,13 +1,14 @@
 /**
  * The club's display configuration — how money, dates and greetings render
- * for *this* club (C8.2d).
+ * for *this* club.
  *
- * The `tenants` branding row is the source (member-readable since `0040`;
- * the timezone column since `0053`); this module is the one owner of
+ * The `tenants` branding row is the source; this module is the one owner of
  * mapping that row to what the formatters take, and of the platform default
  * used before the row arrives (or when it cannot be read).
  */
-import { minorUnitScale } from './money';
+
+/** An ISO-4217 code: exactly three ASCII letters. */
+const ISO_4217_CODE = /^[A-Za-z]{3}$/;
 
 /** What a club's display needs: how it charges, speaks and keeps time. */
 export interface ClubDisplay {
@@ -34,9 +35,9 @@ export const PLATFORM_DISPLAY: Readonly<ClubDisplay> = Object.freeze({
 /**
  * Maps a `tenants` branding row to the display config, validating each field
  * the way the database validated it at write time — a club row that could not
- * have been provisioned (`0053`) must not reach a formatter:
+ * have been provisioned must not reach a formatter:
  *
- * - the currency through `minorUnitScale()` (three ASCII letters),
+ * - the currency as three ASCII letters (ISO-4217),
  * - the time zone through `Intl` itself (an unknown zone throws),
  * - the locale as a non-empty tag.
  *
@@ -47,7 +48,9 @@ export function displayFromTenant(row: {
   locale: string;
   timezone: string;
 }): ClubDisplay {
-  minorUnitScale(row.currency);
+  if (typeof row.currency !== 'string' || !ISO_4217_CODE.test(row.currency)) {
+    throw new RangeError('displayFromTenant expects a three-letter ISO-4217 currency code');
+  }
 
   if (typeof row.locale !== 'string' || row.locale.trim().length === 0) {
     throw new RangeError('displayFromTenant expects a locale (for example th-TH)');

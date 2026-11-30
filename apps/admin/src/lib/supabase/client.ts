@@ -1,6 +1,5 @@
 'use client';
 
-import type { Database } from '@kickoff/shared';
 import { createBrowserClient } from '@supabase/ssr';
 
 function requireEnv() {
@@ -17,5 +16,7 @@ function requireEnv() {
 /** Browser Supabase client (anon key only; RLS enforces access). */
 export function createClient() {
   const { url, anonKey } = requireEnv();
-  return createBrowserClient<Database>(url, anonKey);
+  // No generated `Database` types yet — they return with the first
+  // `supabase gen types` run against `supabase/migrations/0001_init.sql`.
+  return createBrowserClient(url, anonKey);
 }

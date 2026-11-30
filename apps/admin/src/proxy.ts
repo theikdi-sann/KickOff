@@ -1,4 +1,3 @@
-import type { Database } from '@kickoff/shared';
 import { isConsoleStaff, isFullAdmin, isPlatformMetadata } from '@kickoff/shared';
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
@@ -42,7 +41,7 @@ export async function proxy(request: NextRequest) {
 
   let response = NextResponse.next({ request });
 
-  const supabase = createServerClient<Database>(url, anonKey, {
+  const supabase = createServerClient(url, anonKey, {
     cookies: {
       getAll() {
         return request.cookies.getAll();

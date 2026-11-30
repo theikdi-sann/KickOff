@@ -3,65 +3,38 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  CalendarDays,
   ChevronRight,
-  DoorOpen,
   Globe,
   LayoutDashboard,
   LogOut,
-  MapPin,
-  Megaphone,
-  QrCode,
   Search,
-  Settings,
-  ShieldCheck,
-  Ticket,
-  Users,
-  Bell,
 } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Logo } from "@/components/logo";
 import { Badge } from "@/components/ui";
 import { useSessionGuard, useSignOut } from "@/lib/use-session";
-import { useMarkNotificationRead, useMatchNotifications } from "@/lib/queries/notifications";
 import { cn, displayName, initialsFor } from "@/lib/utils";
 
-/** The platform console's surface (ADR-004 §3) — the platform claim only. */
+/** The platform console's surface — its page returns with the reboot. */
 const PLATFORM_SURFACE = "/dashboard/platform";
 
+// Shell state: every feature page (matches, venues, news, gates, scan,
+// tickets, users, roles, settings) was deleted with the old schema and
+// returns as the console is rebuilt against
+// `supabase/migrations/0001_init.sql`. The nav lists what exists.
 const navItems = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
-  { href: "/dashboard/matches", label: "Matches & seating", icon: CalendarDays },
-  { href: "/dashboard/venues", label: "Venues", icon: MapPin },
-  { href: "/dashboard/news", label: "News & results", icon: Megaphone },
-  { href: "/dashboard/gates", label: "Gates", icon: DoorOpen },
-  { href: "/dashboard/scan", label: "Gate scan", icon: QrCode },
-  { href: "/dashboard/tickets", label: "Orders & passes", icon: Ticket },
-  { href: "/dashboard/users", label: "Users", icon: Users },
-  { href: "/dashboard/settings/roles", label: "Roles", icon: ShieldCheck },
-  { href: "/dashboard/settings", label: "Settings", icon: Settings, exact: true },
-  { href: "/dashboard/settings/mfa", label: "Security", icon: ShieldCheck },
 ];
 
 // The cross-club console is a separate surface, not a club screen: it is
-// shown only for the platform claim, never to club staff (ADR-004 §3).
-const platformNavItems = [
-  { href: PLATFORM_SURFACE, label: "Platform", icon: Globe, exact: true },
-];
+// shown only for the platform claim, never to club staff. Its page returns
+// with the reboot, so the link is not listed yet.
+const platformNavItems: { href: string; label: string; icon: typeof Globe; exact?: boolean }[] = [];
 
 const pageTitles: Record<string, string> = {
   "/dashboard": "Overview",
-  "/dashboard/matches": "Matches & seating",
-  "/dashboard/news": "News & results",
-  "/dashboard/gates": "Gates",
-  "/dashboard/scan": "Gate validation",
-  "/dashboard/tickets": "Orders & passes",
-  "/dashboard/users": "Users",
-  "/dashboard/settings": "Settings",
-  "/dashboard/settings/mfa": "Security",
-  "/dashboard/settings/roles": "Staff roles",
   "/dashboard/platform": "Platform",
 };
 
@@ -154,11 +127,6 @@ function AdminShell({
 }) {
   const pathname = usePathname();
   const signOut = useSignOut();
-  const [bellOpen, setBellOpen] = useState(false);
-  const notifications = useMatchNotifications(isAdmin);
-  const markRead = useMarkNotificationRead();
-  const notificationItems = notifications.data ?? [];
-  const unreadCount = notificationItems.filter((item) => !item.read).length;
   const name = displayName(user);
   const initials = initialsFor(name);
   const email = user.email ?? "";
@@ -266,75 +234,6 @@ function AdminShell({
                   ⌘K
                 </kbd>
               </div>
-              {isAdmin ? (
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setBellOpen((open) => !open)}
-                    aria-label={
-                      unreadCount > 0 ? `${unreadCount} unread match alerts` : "Match alerts"
-                    }
-                    aria-expanded={bellOpen}
-                    className="relative grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-500">
-                    <Bell size={16} />
-                    {unreadCount > 0 ? (
-                      <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white ring-2 ring-white">
-                        {unreadCount > 9 ? "9+" : unreadCount}
-                      </span>
-                    ) : null}
-                  </button>
-                  {bellOpen ? (
-                    <div className="absolute right-0 top-11 z-40 w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
-                      <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-                        <span className="text-xs font-semibold text-slate-900">Match alerts</span>
-                        <span className="text-[10px] uppercase tracking-[0.12em] text-slate-400">
-                          {unreadCount} unread
-                        </span>
-                      </div>
-                      {notificationItems.length === 0 ? (
-                        <p className="px-4 py-6 text-center text-xs text-slate-400">
-                          No match alerts yet.
-                        </p>
-                      ) : (
-                        <ul className="max-h-80 divide-y divide-slate-100 overflow-y-auto">
-                          {notificationItems.map((item) => (
-                            <li key={item.id}>
-                              <Link
-                                href={`/dashboard/matches/${item.matchId}`}
-                                onClick={() => {
-                                  setBellOpen(false);
-                                  if (!item.read) markRead.mutate(item.id);
-                                }}
-                                className="block px-4 py-3 transition hover:bg-slate-50">
-                                <div className="flex items-start gap-2">
-                                  <span
-                                    className={
-                                      item.read
-                                        ? "mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-slate-200"
-                                        : "mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-pitch"
-                                    }
-                                  />
-                                  <div className="min-w-0">
-                                    <p className="text-xs font-semibold text-slate-800">
-                                      {item.title}
-                                    </p>
-                                    <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
-                                      {item.body}
-                                    </p>
-                                    <p className="mt-1 text-[9px] uppercase tracking-[0.1em] text-slate-400">
-                                      {formatNotificationTime(item.createdAt)}
-                                    </p>
-                                  </div>
-                                </div>
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
               <div className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 sm:flex">
                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
                 <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-500">
@@ -381,15 +280,4 @@ function AdminShell({
       </div>
     </div>
   );
-}
-
-function formatNotificationTime(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString(undefined, {
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 }

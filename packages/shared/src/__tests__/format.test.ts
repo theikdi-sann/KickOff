@@ -13,12 +13,12 @@ const KICKOFF = '2026-11-14T18:00:00+07:00';
 
 describe('formatTHB', () => {
   it('omits decimals for whole baht', () => {
-    expect(formatTHB(150000)).toBe('฿1,500');
+    expect(formatTHB(1500)).toBe('฿1,500');
     expect(formatTHB(0)).toBe('฿0');
   });
 
   it('keeps two decimals for fractional baht — grouped, unlike the old toFixed path', () => {
-    expect(formatTHB(155050)).toBe('฿1,550.50');
+    expect(formatTHB(1550.5)).toBe('฿1,550.50');
   });
 });
 

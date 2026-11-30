@@ -12,30 +12,27 @@ import {
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
-import { formatMoney, formatShortDate } from '@kickoff/shared';
+import { formatShortDate } from '@kickoff/shared';
 import { AppText, Card, LiveTag, PageScroll, Pill, Screen } from '@/components/ui';
 import { useTranslator } from '@/lib/i18n';
 import { signOut } from '@/lib/auth';
-import { useOrders } from '@/lib/queries/orders';
 import { useProfile } from '@/lib/queries/profile';
-import { useTenantDisplay } from '@/lib/queries/tenant';
-import { useTickets } from '@/lib/queries/tickets';
+import { useTenantDisplay } from '@/lib/display';
 import { colors, radii } from '@/lib/theme';
 
+/**
+ * Profile shell.
+ *
+ * Reboot state: pass counts and spend totals came from the deleted
+ * `tickets`/`orders` queries — those stats return when the data layer is
+ * rebuilt against `supabase/migrations/0001_init.sql`.
+ */
 export default function ProfileScreen() {
   const t = useTranslator();
   const router = useRouter();
   const profileQuery = useProfile();
-  const ticketsQuery = useTickets();
-  const ordersQuery = useOrders();
   const display = useTenantDisplay();
   const profile = profileQuery.data;
-  const tickets = ticketsQuery.data ?? [];
-  const orders = ordersQuery.data ?? [];
-  const active = tickets.filter((ticket) => ticket.status === 'valid').length;
-  const spent = orders
-    .filter((order) => order.status === 'paid')
-    .reduce((sum, order) => sum + order.amountMinorUnits, 0);
 
   const confirmSignOut = () => {
     Alert.alert(t('Sign out?'), "You'll need to sign in again to access your passes.", [
@@ -85,11 +82,11 @@ export default function ProfileScreen() {
             </View>
           </View>
           <View style={styles.heroStats}>
-            <HeroStat value={String(active)} label={t('ACTIVE PASSES')} />
+            <HeroStat value="—" label={t('ACTIVE PASSES')} />
             <View style={styles.heroDivider} />
-            <HeroStat value={String(orders.length)} label={t('ORDERS')} />
+            <HeroStat value="—" label={t('ORDERS')} />
             <View style={styles.heroDivider} />
-            <HeroStat value={formatMoney(spent, display.currency, display.locale)} label={t('SPENT')} />
+            <HeroStat value="—" label={t('SPENT')} />
           </View>
         </LinearGradient>
 
@@ -122,8 +119,10 @@ export default function ProfileScreen() {
             <MenuItem
               icon={<ReceiptText size={18} color={colors.primary} />}
               label={t('Orders & receipts')}
-              detail={`${orders.length} orders`}
-              onPress={() => router.push('/orders')}
+              detail="Coming back soon"
+              onPress={() =>
+                Alert.alert(t('Orders & receipts'), 'Order history returns with the new checkout.')
+              }
             />
             <MenuItem
               icon={<CreditCard size={18} color={colors.primary} />}

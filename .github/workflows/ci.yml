@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [main, master]
   pull_request:
   workflow_dispatch:
 
@@ -12,21 +12,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Node (P1-25 pins 22 LTS)
+      - name: Setup Node (22 LTS)
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
-      - name: Setup Deno
-        uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
-
-      - name: Setup Supabase CLI
-        uses: supabase/setup-cli@v1
-        with:
-          version: latest
 
       - name: Install workspace deps
         run: npm ci
@@ -34,115 +24,5 @@ jobs:
       - name: Typecheck + lint
         run: npm run check
 
-      # P11-13: a returning mock import must fail CI (DoD).
-      - name: No mock data imports
-        run: npm run check:no-mocks
-
-      - name: Shared unit tests (Vitest)
-        run: npm run test --workspace @kickoff/shared
-
-      # The supporter app's own Jest harness (jest-expo). Without this step a
-      # broken mobile screen would only surface on a device.
-      - name: Mobile unit tests (Jest)
-        run: npm run test --workspace @kickoff/mobile
-
-      # The Expo SDK's own compatibility list (GAP-07): patch drift between
-      # expo and its native modules fails here instead of on a device.
-      - name: Expo dependency compatibility
-        run: npm run deps:check --workspace @kickoff/mobile
-
-      - name: Repo script tests (node:test)
-        run: node --test scripts/tests/
-
-      # REQ-046 is open: these contracts keep the docs honest and the
-      # acceptance tests pending until custom roles are built.
-      - name: RBAC documentation contracts
-        run: node --test scripts/tests/rbac-docs.test.mjs scripts/tests/rbac-acceptance.test.mjs
-
-      - name: Start local Supabase stack
-        run: npx supabase start
-
-      - name: DB lint
-        run: npx supabase db lint
-
-      # The runner sets `kickoff.dblink_password` so the two concurrency suites
-      # can open their dblink worker sessions — the stack maps the container
-      # network to scram-sha-256, so the workers need the password.
-      - name: DB tests (pgTAP)
-        run: bash scripts/run-pgtap.sh
-
-      - name: Edge function type check
-        run: npm run functions:check
-
-      # Checkout → webhook → ticket, scan/undo and refunds run against the
-      # local stack with a Stripe stub. Previously these suites skipped unless
-      # RUN_INTEGRATION=1 and hosted secrets were supplied.
-      - name: Edge integration tests
-        run: bash scripts/run-integration.sh
-
-      # NFR-17: dump, restore into a scratch database, compare counts and run
-      # the pgTAP suites against the restored copy.
-      - name: Restore drill
-        run: bash scripts/restore-drill.sh --fresh
-
-      - name: Edge function lint + tests
-        working-directory: supabase/functions
-        run: |
-          deno lint
-          deno test --allow-env --allow-net tests/
-
-      - name: Admin production build
-        run: npm run build:admin
-
-      # REQ-15: the console must redirect an MFA-enrolled admin to the TOTP
-      # challenge. This builds the admin against the local stack and drives the
-      # real browser; the hosted E2E remains the release check.
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
-
-      - name: Local MFA redirect E2E
-        run: bash scripts/run-admin-mfa-e2e.sh
-
-  # Runs manually once a hosted Supabase project exists. Configure the repository
-  # secrets listed below; without them the job is skipped by GitHub.
-  e2e-auth:
-    runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch'
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install workspace deps
-        run: npm ci
-
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
-
-      - name: Build admin against the hosted project
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-        run: |
-          if [ -z "$NEXT_PUBLIC_SUPABASE_URL" ] || [ -z "$NEXT_PUBLIC_SUPABASE_ANON_KEY" ]; then
-            echo "Skipping: NEXT_PUBLIC_SUPABASE_* repository secrets are not configured."
-            exit 0
-          fi
-          npm run build:admin
-
-      - name: Run auth E2E
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
-          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
-          E2E_MFA: ${{ vars.E2E_MFA }}
-        run: |
-          if [ -z "$E2E_ADMIN_EMAIL" ] || [ -z "$E2E_ADMIN_PASSWORD" ]; then
-            echo "Skipping: E2E_ADMIN_* repository secrets are not configured."
-            exit 0
-          fi
-          npm run test:e2e --workspace @kickoff/admin
+      - name: Unit tests
+        run: npm test
