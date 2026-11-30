@@ -1,0 +1,633 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "platform": {
+          Tables: {
+            "audit_logs": {
+                  Row: {
+                    "action": string,"created_at": string,"id": string,"metadata": Json | null,"platform_staff_id": string,"target_tenant_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"created_at"?: string,"id"?: string,"metadata"?: Json | null,"platform_staff_id": string,"target_tenant_id"?: string | null
+                  }
+                  Update: {
+                    "action"?: string,"created_at"?: string,"id"?: string,"metadata"?: Json | null,"platform_staff_id"?: string,"target_tenant_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "audit_logs_platform_staff_id_fkey"
+      columns: ["platform_staff_id"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"staff": {
+                  Row: {
+                    "created_at": string,"granted_by": string | null,"id": string,"profile_id": string,"role": Database["platform"]['Enums']["platform_role"],"status": Database["platform"]['Enums']["platform_staff_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"granted_by"?: string | null,"id"?: string,"profile_id": string,"role"?: Database["platform"]['Enums']["platform_role"],"status"?: Database["platform"]['Enums']["platform_staff_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"granted_by"?: string | null,"id"?: string,"profile_id"?: string,"role"?: Database["platform"]['Enums']["platform_role"],"status"?: Database["platform"]['Enums']["platform_staff_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "staff_granted_by_fkey"
+      columns: ["granted_by"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            [_ in never]: never
+          }
+          Enums: {
+            "platform_role": "SUPER_ADMIN"|"OPERATIONS"|"FINANCE"|"SUPPORT","platform_staff_status": "ACTIVE"|"SUSPENDED"|"REVOKED"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "capabilities": {
+                  Row: {
+                    "capability_code": string,"capability_name": string | null,"created_at": string,"description": string | null,"id": string,"is_active": boolean,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "capability_code": string,"capability_name"?: string | null,"created_at"?: string,"description"?: string | null,"id"?: string,"is_active"?: boolean,"updated_at"?: string
+                  }
+                  Update: {
+                    "capability_code"?: string,"capability_name"?: string | null,"created_at"?: string,"description"?: string | null,"id"?: string,"is_active"?: boolean,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"fans": {
+                  Row: {
+                    "created_at": string,"id": string,"profile_id": string,"status": Database["public"]['Enums']["fan_status"],"suspended_at": string | null,"suspended_until": string | null,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"profile_id": string,"status"?: Database["public"]['Enums']["fan_status"],"suspended_at"?: string | null,"suspended_until"?: string | null,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"profile_id"?: string,"status"?: Database["public"]['Enums']["fan_status"],"suspended_at"?: string | null,"suspended_until"?: string | null,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fans_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fans_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"gate_assignments": {
+                  Row: {
+                    "created_at": string,"gate_id": string,"match_id": string,"staff_id": string,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"gate_id": string,"match_id": string,"staff_id": string,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"gate_id"?: string,"match_id"?: string,"staff_id"?: string,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gate_assignments_tenant_id_gate_id_fkey"
+      columns: ["tenant_id","gate_id"]
+isOneToOne: false
+      referencedRelation: "gates"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "gate_assignments_tenant_id_match_id_fkey"
+      columns: ["tenant_id","match_id"]
+isOneToOne: false
+      referencedRelation: "matches"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "gate_assignments_tenant_id_staff_id_fkey"
+      columns: ["tenant_id","staff_id"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"gates": {
+                  Row: {
+                    "created_at": string,"description": string | null,"id": string,"name": string,"tenant_id": string,"updated_at": string,"zone_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"name": string,"tenant_id": string,"updated_at"?: string,"zone_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"name"?: string,"tenant_id"?: string,"updated_at"?: string,"zone_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gates_tenant_id_zone_id_fkey"
+      columns: ["tenant_id","zone_id"]
+isOneToOne: false
+      referencedRelation: "zones"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"match_zone_prices": {
+                  Row: {
+                    "created_at": string,"is_active": boolean,"match_id": string,"price": number,"tenant_id": string,"updated_at": string,"zone_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"is_active"?: boolean,"match_id": string,"price": number,"tenant_id": string,"updated_at"?: string,"zone_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"is_active"?: boolean,"match_id"?: string,"price"?: number,"tenant_id"?: string,"updated_at"?: string,"zone_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "match_zone_prices_tenant_id_match_id_fkey"
+      columns: ["tenant_id","match_id"]
+isOneToOne: false
+      referencedRelation: "matches"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "match_zone_prices_tenant_id_zone_id_fkey"
+      columns: ["tenant_id","zone_id"]
+isOneToOne: false
+      referencedRelation: "zones"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"matches": {
+                  Row: {
+                    "away_score": number | null,"competition": string,"created_at": string,"gates_open_at": string | null,"home_score": number | null,"id": string,"is_home_game": boolean,"kick_off_at": string,"opponent": string,"opponent_logo_url": string | null,"opponent_short": string,"sales_close_at": string | null,"sales_open_at": string | null,"season": string,"status": Database["public"]['Enums']["match_status"],"tenant_id": string,"updated_at": string,"venue_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "away_score"?: number | null,"competition": string,"created_at"?: string,"gates_open_at"?: string | null,"home_score"?: number | null,"id"?: string,"is_home_game"?: boolean,"kick_off_at": string,"opponent": string,"opponent_logo_url"?: string | null,"opponent_short": string,"sales_close_at"?: string | null,"sales_open_at"?: string | null,"season": string,"status"?: Database["public"]['Enums']["match_status"],"tenant_id": string,"updated_at"?: string,"venue_id"?: string | null
+                  }
+                  Update: {
+                    "away_score"?: number | null,"competition"?: string,"created_at"?: string,"gates_open_at"?: string | null,"home_score"?: number | null,"id"?: string,"is_home_game"?: boolean,"kick_off_at"?: string,"opponent"?: string,"opponent_logo_url"?: string | null,"opponent_short"?: string,"sales_close_at"?: string | null,"sales_open_at"?: string | null,"season"?: string,"status"?: Database["public"]['Enums']["match_status"],"tenant_id"?: string,"updated_at"?: string,"venue_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "matches_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "matches_tenant_id_venue_id_fkey"
+      columns: ["tenant_id","venue_id"]
+isOneToOne: false
+      referencedRelation: "venues"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"orders": {
+                  Row: {
+                    "created_at": string,"currency": string,"expires_at": string,"fan_id": string,"id": string,"order_number": string,"paid_at": string | null,"platform_fee": number,"status": Database["public"]['Enums']["order_status"],"stripe_payment_intent_id": string | null,"subtotal": number,"tenant_id": string,"total": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"currency": string,"expires_at": string,"fan_id": string,"id"?: string,"order_number": string,"paid_at"?: string | null,"platform_fee"?: number,"status"?: Database["public"]['Enums']["order_status"],"stripe_payment_intent_id"?: string | null,"subtotal": number,"tenant_id": string,"total": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"currency"?: string,"expires_at"?: string,"fan_id"?: string,"id"?: string,"order_number"?: string,"paid_at"?: string | null,"platform_fee"?: number,"status"?: Database["public"]['Enums']["order_status"],"stripe_payment_intent_id"?: string | null,"subtotal"?: number,"tenant_id"?: string,"total"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "orders_tenant_id_fan_id_fkey"
+      columns: ["tenant_id","fan_id"]
+isOneToOne: false
+      referencedRelation: "fans"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"profiles": {
+                  Row: {
+                    "created_at": string,"email": string,"full_name": string | null,"id": string,"phone": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email": string,"full_name"?: string | null,"id": string,"phone"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string,"full_name"?: string | null,"id"?: string,"phone"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"role_capabilities": {
+                  Row: {
+                    "capability_id": string,"created_at": string,"role_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "capability_id": string,"created_at"?: string,"role_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "capability_id"?: string,"created_at"?: string,"role_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "role_capabilities_capability_id_fkey"
+      columns: ["capability_id"]
+isOneToOne: false
+      referencedRelation: "capabilities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "role_capabilities_role_id_fkey"
+      columns: ["role_id"]
+isOneToOne: false
+      referencedRelation: "roles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"roles": {
+                  Row: {
+                    "created_at": string,"id": string,"is_active": boolean,"role_code": string,"role_name": string | null,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"role_code": string,"role_name"?: string | null,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"role_code"?: string,"role_name"?: string | null,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "roles_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"seats": {
+                  Row: {
+                    "created_at": string,"id": string,"is_active": boolean,"pos_x": number | null,"pos_y": number | null,"row_label": string,"seat_label": string,"seat_number": number,"seat_type": Database["public"]['Enums']["seat_type"],"tenant_id": string,"updated_at": string,"zone_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"pos_x"?: number | null,"pos_y"?: number | null,"row_label": string,"seat_label": string,"seat_number": number,"seat_type"?: Database["public"]['Enums']["seat_type"],"tenant_id": string,"updated_at"?: string,"zone_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"pos_x"?: number | null,"pos_y"?: number | null,"row_label"?: string,"seat_label"?: string,"seat_number"?: number,"seat_type"?: Database["public"]['Enums']["seat_type"],"tenant_id"?: string,"updated_at"?: string,"zone_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "seats_tenant_id_zone_id_fkey"
+      columns: ["tenant_id","zone_id"]
+isOneToOne: false
+      referencedRelation: "zones"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"staff": {
+                  Row: {
+                    "created_at": string,"employment_status": Database["public"]['Enums']["employment_status"],"full_name": string | null,"granted_by": string | null,"id": string,"phone": string,"profile_id": string,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"employment_status"?: Database["public"]['Enums']["employment_status"],"full_name"?: string | null,"granted_by"?: string | null,"id"?: string,"phone": string,"profile_id": string,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"employment_status"?: Database["public"]['Enums']["employment_status"],"full_name"?: string | null,"granted_by"?: string | null,"id"?: string,"phone"?: string,"profile_id"?: string,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "staff_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "staff_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "staff_tenant_id_granted_by_fkey"
+      columns: ["tenant_id","granted_by"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"staff_roles": {
+                  Row: {
+                    "assignment_status": Database["public"]['Enums']["staff_roles_status"],"created_at": string,"end_date": string | null,"id": string,"role_id": string,"staff_id": string,"start_date": string,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assignment_status"?: Database["public"]['Enums']["staff_roles_status"],"created_at"?: string,"end_date"?: string | null,"id"?: string,"role_id": string,"staff_id": string,"start_date": string,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "assignment_status"?: Database["public"]['Enums']["staff_roles_status"],"created_at"?: string,"end_date"?: string | null,"id"?: string,"role_id"?: string,"staff_id"?: string,"start_date"?: string,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "staff_roles_tenant_id_role_id_fkey"
+      columns: ["tenant_id","role_id"]
+isOneToOne: false
+      referencedRelation: "roles"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "staff_roles_tenant_id_staff_id_fkey"
+      columns: ["tenant_id","staff_id"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"tenant_audit_logs": {
+                  Row: {
+                    "action": string,"created_at": string,"entity_id": string | null,"entity_type": string | null,"id": string,"metadata": NonNullable<Json>,"result": Database["public"]['Enums']["audit_result"],"result_text": string | null,"staff_id": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string | null,"id"?: string,"metadata"?: NonNullable<Json>,"result"?: Database["public"]['Enums']["audit_result"],"result_text"?: string | null,"staff_id": string,"tenant_id": string
+                  }
+                  Update: {
+                    "action"?: string,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string | null,"id"?: string,"metadata"?: NonNullable<Json>,"result"?: Database["public"]['Enums']["audit_result"],"result_text"?: string | null,"staff_id"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tenant_audit_logs_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tenant_audit_logs_tenant_id_staff_id_fkey"
+      columns: ["tenant_id","staff_id"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"tenants": {
+                  Row: {
+                    "application_fee_bps": number,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"currency": string,"erased_at": string | null,"id": string,"locale": string,"logo_url": string | null,"name": string,"offboarded_at": string | null,"onboarded_at": string | null,"primary_color": string | null,"slug": string,"status": Database["public"]['Enums']["tenant_status"],"stripe_account_id": string | null,"support_email": string | null,"timezone": string,"updated_at": string,"website_url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_fee_bps"?: number,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency": string,"erased_at"?: string | null,"id"?: string,"locale": string,"logo_url"?: string | null,"name": string,"offboarded_at"?: string | null,"onboarded_at"?: string | null,"primary_color"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["tenant_status"],"stripe_account_id"?: string | null,"support_email"?: string | null,"timezone": string,"updated_at"?: string,"website_url"?: string | null
+                  }
+                  Update: {
+                    "application_fee_bps"?: number,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency"?: string,"erased_at"?: string | null,"id"?: string,"locale"?: string,"logo_url"?: string | null,"name"?: string,"offboarded_at"?: string | null,"onboarded_at"?: string | null,"primary_color"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["tenant_status"],"stripe_account_id"?: string | null,"support_email"?: string | null,"timezone"?: string,"updated_at"?: string,"website_url"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"tickets": {
+                  Row: {
+                    "checked_in_at": string | null,"checked_in_by": string | null,"checked_in_gate_id": string | null,"created_at": string,"fan_id": string,"id": string,"match_id": string,"order_id": string,"price": number,"qr_token": string | null,"seat_id": string,"status": Database["public"]['Enums']["ticket_status"],"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checked_in_at"?: string | null,"checked_in_by"?: string | null,"checked_in_gate_id"?: string | null,"created_at"?: string,"fan_id": string,"id"?: string,"match_id": string,"order_id": string,"price": number,"qr_token"?: string | null,"seat_id": string,"status"?: Database["public"]['Enums']["ticket_status"],"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "checked_in_at"?: string | null,"checked_in_by"?: string | null,"checked_in_gate_id"?: string | null,"created_at"?: string,"fan_id"?: string,"id"?: string,"match_id"?: string,"order_id"?: string,"price"?: number,"qr_token"?: string | null,"seat_id"?: string,"status"?: Database["public"]['Enums']["ticket_status"],"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tickets_tenant_id_checked_in_by_fkey"
+      columns: ["tenant_id","checked_in_by"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "tickets_tenant_id_checked_in_gate_id_fkey"
+      columns: ["tenant_id","checked_in_gate_id"]
+isOneToOne: false
+      referencedRelation: "gates"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "tickets_tenant_id_fan_id_fkey"
+      columns: ["tenant_id","fan_id"]
+isOneToOne: false
+      referencedRelation: "fans"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "tickets_tenant_id_match_id_fkey"
+      columns: ["tenant_id","match_id"]
+isOneToOne: false
+      referencedRelation: "matches"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "tickets_tenant_id_order_id_fkey"
+      columns: ["tenant_id","order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "tickets_tenant_id_seat_id_fkey"
+      columns: ["tenant_id","seat_id"]
+isOneToOne: false
+      referencedRelation: "seats"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"venues": {
+                  Row: {
+                    "address": string | null,"capacity": number | null,"city": string,"created_at": string,"id": string,"is_default": boolean,"is_home": boolean,"name": string,"status": Database["public"]['Enums']["building_status"],"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"capacity"?: number | null,"city": string,"created_at"?: string,"id"?: string,"is_default"?: boolean,"is_home"?: boolean,"name": string,"status"?: Database["public"]['Enums']["building_status"],"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "address"?: string | null,"capacity"?: number | null,"city"?: string,"created_at"?: string,"id"?: string,"is_default"?: boolean,"is_home"?: boolean,"name"?: string,"status"?: Database["public"]['Enums']["building_status"],"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "venues_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"zones": {
+                  Row: {
+                    "color": string | null,"created_at": string,"id": string,"name": string,"rows_count": number | null,"seats_per_row": number | null,"start_row": string | null,"tenant_id": string,"updated_at": string,"venue_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "color"?: string | null,"created_at"?: string,"id"?: string,"name": string,"rows_count"?: number | null,"seats_per_row"?: number | null,"start_row"?: string | null,"tenant_id": string,"updated_at"?: string,"venue_id": string
+                  }
+                  Update: {
+                    "color"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"rows_count"?: number | null,"seats_per_row"?: number | null,"start_row"?: string | null,"tenant_id"?: string,"updated_at"?: string,"venue_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "zones_tenant_id_venue_id_fkey"
+      columns: ["tenant_id","venue_id"]
+isOneToOne: false
+      referencedRelation: "venues"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "has_capability":
+{ Args: { "p_capability_code": string,"p_tenant_id": string }; Returns: boolean
+                           },
+"is_tenant_staff":
+{ Args: { "p_tenant_id": string }; Returns: boolean
+                           }
+          }
+          Enums: {
+            "audit_result": "SUCCESS"|"FAILURE","building_status": "ACTIVE"|"DEACTIVATED"|"MAINTAINING","employment_status": "PROBATION"|"ACTIVE"|"ON_LEAVE"|"SUSPENDED"|"TERMINATED"|"RESIGNED"|"RETIRED","fan_status": "ACTIVE"|"SUSPENDED"|"DEACTIVATED","match_status": "DRAFT"|"SCHEDULED"|"LIVE"|"FINISHED"|"POSTPONED"|"CANCELLED","order_status": "PENDING"|"PAID"|"EXPIRED"|"CANCELLED"|"REFUNDED"|"PARTIALLY_REFUNDED","seat_type": "STANDARD"|"WHEELCHAIR"|"COMPANION"|"OBSTRUCTED_VIEW"|"VIP","staff_roles_status": "ACTIVE"|"ENDED"|"PLANNED"|"REVOKED","tenant_status": "ACTIVE"|"SUSPENDED"|"DEACTIVATED","ticket_status": "HELD"|"VALID"|"CHECKED_IN"|"EXPIRED"|"CANCELLED"|"REFUNDED"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "platform": {
+          Enums: {
+            "platform_role": ["SUPER_ADMIN", "OPERATIONS", "FINANCE", "SUPPORT"],"platform_staff_status": ["ACTIVE", "SUSPENDED", "REVOKED"]
+          }
+        },"public": {
+          Enums: {
+            "audit_result": ["SUCCESS", "FAILURE"],"building_status": ["ACTIVE", "DEACTIVATED", "MAINTAINING"],"employment_status": ["PROBATION", "ACTIVE", "ON_LEAVE", "SUSPENDED", "TERMINATED", "RESIGNED", "RETIRED"],"fan_status": ["ACTIVE", "SUSPENDED", "DEACTIVATED"],"match_status": ["DRAFT", "SCHEDULED", "LIVE", "FINISHED", "POSTPONED", "CANCELLED"],"order_status": ["PENDING", "PAID", "EXPIRED", "CANCELLED", "REFUNDED", "PARTIALLY_REFUNDED"],"seat_type": ["STANDARD", "WHEELCHAIR", "COMPANION", "OBSTRUCTED_VIEW", "VIP"],"staff_roles_status": ["ACTIVE", "ENDED", "PLANNED", "REVOKED"],"tenant_status": ["ACTIVE", "SUSPENDED", "DEACTIVATED"],"ticket_status": ["HELD", "VALID", "CHECKED_IN", "EXPIRED", "CANCELLED", "REFUNDED"]
+          }
+        }
+} as const

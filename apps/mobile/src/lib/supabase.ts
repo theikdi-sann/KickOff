@@ -1,5 +1,6 @@
 import 'react-native-url-polyfill/auto';
 import { createClient, processLock } from '@supabase/supabase-js';
+import type { Database } from '@kickoff/shared';
 import { AppState, Platform } from 'react-native';
 import { secureStorage } from './storage';
 
@@ -12,9 +13,7 @@ if (!supabaseUrl || !supabaseAnonKey) {
   );
 }
 
-// No generated `Database` types yet — they return with the first
-// `supabase gen types` run against `supabase/migrations/0001_init.sql`.
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
   auth: {
     storage: secureStorage,
     autoRefreshToken: true,

@@ -1,4 +1,5 @@
 export * from './error-codes';
+export * from './database.types';
 export * from './http';
 export * from './schemas';
 export * from './display';
