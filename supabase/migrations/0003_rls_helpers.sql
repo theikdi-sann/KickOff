@@ -20,7 +20,10 @@ AS $$
 $$;
 
 -- 2. Check if the current user holds a specific active capability for a tenant
-CREATE OR REPLACE FUNCTION public.has_capability(p_tenant_id uuid, p_capability_code text)
+CREATE OR REPLACE FUNCTION public.has_capability(
+  p_tenant_id uuid,
+  p_capability_code public.capability_code
+)
 RETURNS boolean
 LANGUAGE sql
 STABLE
@@ -52,9 +55,8 @@ AS $$
   );
 $$;
 
+REVOKE ALL ON FUNCTION public.has_capability(uuid, public.capability_code) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.has_capability(uuid, public.capability_code) TO authenticated;
 -- Restrict execution to authenticated users only
 REVOKE ALL ON FUNCTION public.is_tenant_staff(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.is_tenant_staff(uuid) TO authenticated;
-
-REVOKE ALL ON FUNCTION public.has_capability(uuid, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.has_capability(uuid, text) TO authenticated;
