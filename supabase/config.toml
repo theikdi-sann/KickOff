@@ -438,68 +438,7 @@ enabled = true
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
 
 # Edge Functions — share the dependency import map in functions/deno.json.
-[functions.admin-roles]
-enabled = true
-verify_jwt = true
-
-[functions.admin-users]
-enabled = true
-verify_jwt = true
-
-[functions.delete-account]
-enabled = true
-verify_jwt = true
-
-[functions.health]
-enabled = true
-verify_jwt = false
 
 # Machine endpoint: authenticated by x-metrics-token, not a user JWT.
-[functions.metrics]
-enabled = true
-verify_jwt = false
-
-[functions.stripe-checkout]
-enabled = true
-verify_jwt = true
-
-[functions.stripe-webhook]
-enabled = true
-verify_jwt = false
-
-[functions.refund-order]
-enabled = true
-verify_jwt = true
-
-[functions.receipt]
-enabled = true
-verify_jwt = true
-
-[functions.orders-aggregate]
-enabled = true
-verify_jwt = true
-
-[functions.ticket-qr]
-enabled = true
-verify_jwt = true
-
-[functions.scan-ticket]
-enabled = true
-verify_jwt = true
-
-[functions.scan-undo]
-enabled = true
-verify_jwt = true
-
-[functions.scan-demo]
-enabled = true
-verify_jwt = true
-
-[functions.devices]
-enabled = true
-verify_jwt = true
 
 # Scheduled by pg_cron, which has no user JWT; the function checks x-cron-secret.
-[functions.send-kickoff-reminders]
-enabled = true
-verify_jwt = false

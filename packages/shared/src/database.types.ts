@@ -627,6 +627,11 @@ isOneToOne: false
 "get_my_tenant_capabilities":
 { Args: { "p_tenant_id": string }; Returns: (Database["public"]['Enums']["capability_code"])[]
                            },
+"get_platform_staff_me":
+{ Args: { "p_profile_id": string }; Returns: {
+              "email": string,"full_name": string,"permissions": (Database["platform"]['Enums']["platform_permission"])[],"profile_id": string,"role": Database["platform"]['Enums']["platform_role"],"staff_id": string
+            }[]
+                           },
 "has_capability":
 { Args: { "p_capability_code": Database["public"]['Enums']["capability_code"],"p_tenant_id": string }; Returns: boolean
                            },
