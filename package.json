@@ -27,6 +27,10 @@
     "db:reset": "npx supabase db reset",
     "db:push": "npx supabase db push",
     "db:types": "npx supabase gen types typescript --local -s public,platform > packages/shared/src/database.types.ts",
-    "functions:serve": "npx supabase functions serve"
+    "functions:serve": "npx supabase functions serve",
+    "bootstrap:superadmin": "./scripts/bootstrap-superadmin.sh"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }
