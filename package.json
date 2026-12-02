@@ -25,7 +25,7 @@
     "db:start": "npx supabase start",
     "db:stop": "npx supabase stop",
     "db:reset": "npx supabase db reset",
-    "db:types": "npx supabase gen types typescript --local > packages/shared/src/database.types.ts",
+    "db:types": "npx supabase gen types typescript --local -s public,platform > packages/shared/src/database.types.ts",
     "functions:serve": "npx supabase functions serve"
   }
 }

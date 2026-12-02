@@ -25,6 +25,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"roles": {
+                  Row: {
+                    "description": string | null,"permissions": (Database["platform"]['Enums']["platform_permission"])[],"role": Database["platform"]['Enums']["platform_role"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "description"?: string | null,"permissions"?: (Database["platform"]['Enums']["platform_permission"])[],"role": Database["platform"]['Enums']["platform_role"],"updated_at"?: string
+                  }
+                  Update: {
+                    "description"?: string | null,"permissions"?: (Database["platform"]['Enums']["platform_permission"])[],"role"?: Database["platform"]['Enums']["platform_role"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"staff": {
                   Row: {
                     "created_at": string,"granted_by": string | null,"id": string,"profile_id": string,"role": Database["platform"]['Enums']["platform_role"],"status": Database["platform"]['Enums']["platform_staff_status"],"updated_at": string
@@ -38,6 +52,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fk_platform_staff_role"
+      columns: ["role"]
+isOneToOne: false
+      referencedRelation: "roles"
+      referencedColumns: ["role"]
+    },{
       foreignKeyName: "staff_granted_by_fkey"
       columns: ["granted_by"]
 isOneToOne: false
@@ -51,10 +71,12 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "has_permission":
+{ Args: { "p_permission": Database["platform"]['Enums']["platform_permission"],"p_profile_id": string }; Returns: boolean
+                           }
           }
           Enums: {
-            "platform_role": "SUPER_ADMIN"|"OPERATIONS"|"FINANCE"|"SUPPORT","platform_staff_status": "ACTIVE"|"SUSPENDED"|"REVOKED"
+            "platform_permission": "ONBOARD_TENANT"|"SUSPEND_TENANT"|"UPDATE_FEE_BPS"|"MANAGE_PLATFORM_STAFF"|"VIEW_AUDIT_LOGS","platform_role": "SUPER_ADMIN"|"OPERATIONS"|"FINANCE"|"SUPPORT","platform_staff_status": "ACTIVE"|"SUSPENDED"|"REVOKED"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -63,14 +85,14 @@ isOneToOne: false
           Tables: {
             "capabilities": {
                   Row: {
-                    "capability_code": string,"capability_name": string | null,"created_at": string,"description": string | null,"id": string,"is_active": boolean,"updated_at": string
+                    "capability_code": Database["public"]['Enums']["capability_code"],"capability_name": string | null,"created_at": string,"description": string | null,"id": string,"is_active": boolean,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "capability_code": string,"capability_name"?: string | null,"created_at"?: string,"description"?: string | null,"id"?: string,"is_active"?: boolean,"updated_at"?: string
+                    "capability_code": Database["public"]['Enums']["capability_code"],"capability_name"?: string | null,"created_at"?: string,"description"?: string | null,"id"?: string,"is_active"?: boolean,"updated_at"?: string
                   }
                   Update: {
-                    "capability_code"?: string,"capability_name"?: string | null,"created_at"?: string,"description"?: string | null,"id"?: string,"is_active"?: boolean,"updated_at"?: string
+                    "capability_code"?: Database["public"]['Enums']["capability_code"],"capability_name"?: string | null,"created_at"?: string,"description"?: string | null,"id"?: string,"is_active"?: boolean,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -500,14 +522,14 @@ isOneToOne: false
           }
           Functions: {
             "has_capability":
-{ Args: { "p_capability_code": string,"p_tenant_id": string }; Returns: boolean
+{ Args: { "p_capability_code": Database["public"]['Enums']["capability_code"],"p_tenant_id": string }; Returns: boolean
                            },
 "is_tenant_staff":
 { Args: { "p_tenant_id": string }; Returns: boolean
                            }
           }
           Enums: {
-            "audit_result": "SUCCESS"|"FAILURE","building_status": "ACTIVE"|"DEACTIVATED"|"MAINTAINING","employment_status": "PROBATION"|"ACTIVE"|"ON_LEAVE"|"SUSPENDED"|"TERMINATED"|"RESIGNED"|"RETIRED","fan_status": "ACTIVE"|"SUSPENDED"|"DEACTIVATED","match_status": "DRAFT"|"SCHEDULED"|"LIVE"|"FINISHED"|"POSTPONED"|"CANCELLED","order_status": "PENDING"|"PAID"|"EXPIRED"|"CANCELLED"|"REFUNDED"|"PARTIALLY_REFUNDED","seat_type": "STANDARD"|"WHEELCHAIR"|"COMPANION"|"OBSTRUCTED_VIEW"|"VIP","staff_roles_status": "ACTIVE"|"ENDED"|"PLANNED"|"REVOKED","tenant_status": "ACTIVE"|"SUSPENDED"|"DEACTIVATED","ticket_status": "HELD"|"VALID"|"CHECKED_IN"|"EXPIRED"|"CANCELLED"|"REFUNDED"
+            "audit_result": "SUCCESS"|"FAILURE","building_status": "ACTIVE"|"DEACTIVATED"|"MAINTAINING","capability_code": "MANAGE_STAFF"|"MANAGE_VENUES"|"MANAGE_MATCHES"|"MANAGE_GATES"|"VIEW_ORDERS"|"SCAN_TICKETS"|"OVERRIDE_CHECKIN"|"VIEW_AUDIT_LOGS","employment_status": "PROBATION"|"ACTIVE"|"ON_LEAVE"|"SUSPENDED"|"TERMINATED"|"RESIGNED"|"RETIRED","fan_status": "ACTIVE"|"SUSPENDED"|"DEACTIVATED","match_status": "DRAFT"|"SCHEDULED"|"LIVE"|"FINISHED"|"POSTPONED"|"CANCELLED","order_status": "PENDING"|"PAID"|"EXPIRED"|"CANCELLED"|"REFUNDED"|"PARTIALLY_REFUNDED","seat_type": "STANDARD"|"WHEELCHAIR"|"COMPANION"|"OBSTRUCTED_VIEW"|"VIP","staff_roles_status": "ACTIVE"|"ENDED"|"PLANNED"|"REVOKED","tenant_status": "ACTIVE"|"SUSPENDED"|"DEACTIVATED","ticket_status": "HELD"|"VALID"|"CHECKED_IN"|"EXPIRED"|"CANCELLED"|"REFUNDED"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -623,11 +645,11 @@ export type CompositeTypes<
 export const Constants = {
   "platform": {
           Enums: {
-            "platform_role": ["SUPER_ADMIN", "OPERATIONS", "FINANCE", "SUPPORT"],"platform_staff_status": ["ACTIVE", "SUSPENDED", "REVOKED"]
+            "platform_permission": ["ONBOARD_TENANT", "SUSPEND_TENANT", "UPDATE_FEE_BPS", "MANAGE_PLATFORM_STAFF", "VIEW_AUDIT_LOGS"],"platform_role": ["SUPER_ADMIN", "OPERATIONS", "FINANCE", "SUPPORT"],"platform_staff_status": ["ACTIVE", "SUSPENDED", "REVOKED"]
           }
         },"public": {
           Enums: {
-            "audit_result": ["SUCCESS", "FAILURE"],"building_status": ["ACTIVE", "DEACTIVATED", "MAINTAINING"],"employment_status": ["PROBATION", "ACTIVE", "ON_LEAVE", "SUSPENDED", "TERMINATED", "RESIGNED", "RETIRED"],"fan_status": ["ACTIVE", "SUSPENDED", "DEACTIVATED"],"match_status": ["DRAFT", "SCHEDULED", "LIVE", "FINISHED", "POSTPONED", "CANCELLED"],"order_status": ["PENDING", "PAID", "EXPIRED", "CANCELLED", "REFUNDED", "PARTIALLY_REFUNDED"],"seat_type": ["STANDARD", "WHEELCHAIR", "COMPANION", "OBSTRUCTED_VIEW", "VIP"],"staff_roles_status": ["ACTIVE", "ENDED", "PLANNED", "REVOKED"],"tenant_status": ["ACTIVE", "SUSPENDED", "DEACTIVATED"],"ticket_status": ["HELD", "VALID", "CHECKED_IN", "EXPIRED", "CANCELLED", "REFUNDED"]
+            "audit_result": ["SUCCESS", "FAILURE"],"building_status": ["ACTIVE", "DEACTIVATED", "MAINTAINING"],"capability_code": ["MANAGE_STAFF", "MANAGE_VENUES", "MANAGE_MATCHES", "MANAGE_GATES", "VIEW_ORDERS", "SCAN_TICKETS", "OVERRIDE_CHECKIN", "VIEW_AUDIT_LOGS"],"employment_status": ["PROBATION", "ACTIVE", "ON_LEAVE", "SUSPENDED", "TERMINATED", "RESIGNED", "RETIRED"],"fan_status": ["ACTIVE", "SUSPENDED", "DEACTIVATED"],"match_status": ["DRAFT", "SCHEDULED", "LIVE", "FINISHED", "POSTPONED", "CANCELLED"],"order_status": ["PENDING", "PAID", "EXPIRED", "CANCELLED", "REFUNDED", "PARTIALLY_REFUNDED"],"seat_type": ["STANDARD", "WHEELCHAIR", "COMPANION", "OBSTRUCTED_VIEW", "VIP"],"staff_roles_status": ["ACTIVE", "ENDED", "PLANNED", "REVOKED"],"tenant_status": ["ACTIVE", "SUSPENDED", "DEACTIVATED"],"ticket_status": ["HELD", "VALID", "CHECKED_IN", "EXPIRED", "CANCELLED", "REFUNDED"]
           }
         }
 } as const
