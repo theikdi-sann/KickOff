@@ -119,6 +119,12 @@ isOneToOne: false
       foreignKeyName: "fans_tenant_id_fkey"
       columns: ["tenant_id"]
 isOneToOne: false
+      referencedRelation: "public_tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fans_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
       referencedRelation: "tenants"
       referencedColumns: ["id"]
     }
@@ -217,6 +223,12 @@ isOneToOne: false
       foreignKeyName: "matches_tenant_id_fkey"
       columns: ["tenant_id"]
 isOneToOne: false
+      referencedRelation: "public_tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "matches_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
       referencedRelation: "tenants"
       referencedColumns: ["id"]
     },{
@@ -303,6 +315,12 @@ isOneToOne: false
       foreignKeyName: "roles_tenant_id_fkey"
       columns: ["tenant_id"]
 isOneToOne: false
+      referencedRelation: "public_tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "roles_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
       referencedRelation: "tenants"
       referencedColumns: ["id"]
     }
@@ -344,6 +362,12 @@ isOneToOne: false
       columns: ["profile_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "staff_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "public_tenants"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "staff_tenant_id_fkey"
@@ -401,6 +425,12 @@ isOneToOne: false
       foreignKeyName: "tenant_audit_logs_tenant_id_fkey"
       columns: ["tenant_id"]
 isOneToOne: false
+      referencedRelation: "public_tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tenant_audit_logs_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
       referencedRelation: "tenants"
       referencedColumns: ["id"]
     },{
@@ -424,6 +454,56 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"ticket_scan_logs": {
+                  Row: {
+                    "gate_id": string | null,"id": string,"match_id": string,"override_reason": string | null,"scan_result": Database["public"]['Enums']["ticket_scan_result"],"scanned_at": string,"scanned_by_staff_id": string,"tenant_id": string,"ticket_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "gate_id"?: string | null,"id"?: string,"match_id": string,"override_reason"?: string | null,"scan_result": Database["public"]['Enums']["ticket_scan_result"],"scanned_at"?: string,"scanned_by_staff_id": string,"tenant_id": string,"ticket_id": string
+                  }
+                  Update: {
+                    "gate_id"?: string | null,"id"?: string,"match_id"?: string,"override_reason"?: string | null,"scan_result"?: Database["public"]['Enums']["ticket_scan_result"],"scanned_at"?: string,"scanned_by_staff_id"?: string,"tenant_id"?: string,"ticket_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ticket_scan_logs_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "public_tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ticket_scan_logs_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ticket_scan_logs_tenant_id_gate_id_fkey"
+      columns: ["tenant_id","gate_id"]
+isOneToOne: false
+      referencedRelation: "gates"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "ticket_scan_logs_tenant_id_match_id_fkey"
+      columns: ["tenant_id","match_id"]
+isOneToOne: false
+      referencedRelation: "matches"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "ticket_scan_logs_tenant_id_scanned_by_staff_id_fkey"
+      columns: ["tenant_id","scanned_by_staff_id"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "ticket_scan_logs_tenant_id_ticket_id_fkey"
+      columns: ["tenant_id","ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["tenant_id","id"]
+    }
                   ]
                 },"tickets": {
                   Row: {
@@ -491,6 +571,12 @@ isOneToOne: false
       foreignKeyName: "venues_tenant_id_fkey"
       columns: ["tenant_id"]
 isOneToOne: false
+      referencedRelation: "public_tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "venues_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
       referencedRelation: "tenants"
       referencedColumns: ["id"]
     }
@@ -518,18 +604,48 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "public_tenants": {
+                  Row: {
+                    "currency": string,"id": string,"locale": string,"logo_url": string | null,"name": string,"primary_color": string | null,"slug": string,"support_email": string | null,"timezone": string,"website_url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "currency"?: string | null,"id"?: string | null,"locale"?: string | null,"logo_url"?: string | null,"name"?: string | null,"primary_color"?: string | null,"slug"?: string | null,"support_email"?: string | null,"timezone"?: string | null,"website_url"?: string | null
+                         }
+                        Update: {
+                           "currency"?: string | null,"id"?: string | null,"locale"?: string | null,"logo_url"?: string | null,"name"?: string | null,"primary_color"?: string | null,"slug"?: string | null,"support_email"?: string | null,"timezone"?: string | null,"website_url"?: string | null
+                         }
+                        Relationships: [
+                    
+                  ]
+                }
           }
           Functions: {
-            "has_capability":
+            "add_club_staff_atomic":
+{ Args: { "p_full_name": string,"p_granted_by_staff_id": string,"p_phone": string,"p_profile_id": string,"p_role_ids": (string)[],"p_tenant_id": string }; Returns: string
+                           },
+"get_my_tenant_capabilities":
+{ Args: { "p_tenant_id": string }; Returns: (Database["public"]['Enums']["capability_code"])[]
+                           },
+"has_capability":
 { Args: { "p_capability_code": Database["public"]['Enums']["capability_code"],"p_tenant_id": string }; Returns: boolean
                            },
 "is_tenant_staff":
 { Args: { "p_tenant_id": string }; Returns: boolean
+                           },
+"onboard_tenant_atomic":
+{ Args: { "p_application_fee_bps"?: number,"p_contact_email"?: string,"p_currency": string,"p_locale": string,"p_name": string,"p_owner_full_name": string,"p_owner_phone": string,"p_owner_profile_id": string,"p_platform_staff_id": string,"p_slug": string,"p_timezone": string }; Returns: {
+              "owner_role_id": string,"owner_staff_id": string,"tenant_id": string
+            }[]
+                           },
+"scan_ticket":
+{ Args: { "p_gate_id"?: string,"p_is_override"?: boolean,"p_match_id": string,"p_override_reason"?: string,"p_tenant_id": string,"p_ticket_id": string }; Returns: {
+              "log_id": string,"scan_result": Database["public"]['Enums']["ticket_scan_result"],"scanned_at": string
+            }[]
                            }
           }
           Enums: {
-            "audit_result": "SUCCESS"|"FAILURE","building_status": "ACTIVE"|"DEACTIVATED"|"MAINTAINING","capability_code": "MANAGE_STAFF"|"MANAGE_VENUES"|"MANAGE_MATCHES"|"MANAGE_GATES"|"VIEW_ORDERS"|"SCAN_TICKETS"|"OVERRIDE_CHECKIN"|"VIEW_AUDIT_LOGS","employment_status": "PROBATION"|"ACTIVE"|"ON_LEAVE"|"SUSPENDED"|"TERMINATED"|"RESIGNED"|"RETIRED","fan_status": "ACTIVE"|"SUSPENDED"|"DEACTIVATED","match_status": "DRAFT"|"SCHEDULED"|"LIVE"|"FINISHED"|"POSTPONED"|"CANCELLED","order_status": "PENDING"|"PAID"|"EXPIRED"|"CANCELLED"|"REFUNDED"|"PARTIALLY_REFUNDED","seat_type": "STANDARD"|"WHEELCHAIR"|"COMPANION"|"OBSTRUCTED_VIEW"|"VIP","staff_roles_status": "ACTIVE"|"ENDED"|"PLANNED"|"REVOKED","tenant_status": "ACTIVE"|"SUSPENDED"|"DEACTIVATED","ticket_status": "HELD"|"VALID"|"CHECKED_IN"|"EXPIRED"|"CANCELLED"|"REFUNDED"
+            "audit_result": "SUCCESS"|"FAILURE","building_status": "ACTIVE"|"DEACTIVATED"|"MAINTAINING","capability_code": "MANAGE_STAFF"|"MANAGE_VENUES"|"MANAGE_MATCHES"|"MANAGE_GATES"|"VIEW_ORDERS"|"SCAN_TICKETS"|"OVERRIDE_CHECKIN"|"VIEW_AUDIT_LOGS","employment_status": "PROBATION"|"ACTIVE"|"ON_LEAVE"|"SUSPENDED"|"TERMINATED"|"RESIGNED"|"RETIRED","fan_status": "ACTIVE"|"SUSPENDED"|"DEACTIVATED","match_status": "DRAFT"|"SCHEDULED"|"LIVE"|"FINISHED"|"POSTPONED"|"CANCELLED","order_status": "PENDING"|"PAID"|"EXPIRED"|"CANCELLED"|"REFUNDED"|"PARTIALLY_REFUNDED","seat_type": "STANDARD"|"WHEELCHAIR"|"COMPANION"|"OBSTRUCTED_VIEW"|"VIP","staff_roles_status": "ACTIVE"|"ENDED"|"PLANNED"|"REVOKED","tenant_status": "ACTIVE"|"SUSPENDED"|"DEACTIVATED","ticket_scan_result": "VALID_ENTRY"|"OVERRIDE_ENTRY"|"DUPLICATE"|"WRONG_GATE"|"WRONG_MATCH"|"INVALID_STATUS","ticket_status": "HELD"|"VALID"|"CHECKED_IN"|"EXPIRED"|"CANCELLED"|"REFUNDED"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -649,7 +765,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "audit_result": ["SUCCESS", "FAILURE"],"building_status": ["ACTIVE", "DEACTIVATED", "MAINTAINING"],"capability_code": ["MANAGE_STAFF", "MANAGE_VENUES", "MANAGE_MATCHES", "MANAGE_GATES", "VIEW_ORDERS", "SCAN_TICKETS", "OVERRIDE_CHECKIN", "VIEW_AUDIT_LOGS"],"employment_status": ["PROBATION", "ACTIVE", "ON_LEAVE", "SUSPENDED", "TERMINATED", "RESIGNED", "RETIRED"],"fan_status": ["ACTIVE", "SUSPENDED", "DEACTIVATED"],"match_status": ["DRAFT", "SCHEDULED", "LIVE", "FINISHED", "POSTPONED", "CANCELLED"],"order_status": ["PENDING", "PAID", "EXPIRED", "CANCELLED", "REFUNDED", "PARTIALLY_REFUNDED"],"seat_type": ["STANDARD", "WHEELCHAIR", "COMPANION", "OBSTRUCTED_VIEW", "VIP"],"staff_roles_status": ["ACTIVE", "ENDED", "PLANNED", "REVOKED"],"tenant_status": ["ACTIVE", "SUSPENDED", "DEACTIVATED"],"ticket_status": ["HELD", "VALID", "CHECKED_IN", "EXPIRED", "CANCELLED", "REFUNDED"]
+            "audit_result": ["SUCCESS", "FAILURE"],"building_status": ["ACTIVE", "DEACTIVATED", "MAINTAINING"],"capability_code": ["MANAGE_STAFF", "MANAGE_VENUES", "MANAGE_MATCHES", "MANAGE_GATES", "VIEW_ORDERS", "SCAN_TICKETS", "OVERRIDE_CHECKIN", "VIEW_AUDIT_LOGS"],"employment_status": ["PROBATION", "ACTIVE", "ON_LEAVE", "SUSPENDED", "TERMINATED", "RESIGNED", "RETIRED"],"fan_status": ["ACTIVE", "SUSPENDED", "DEACTIVATED"],"match_status": ["DRAFT", "SCHEDULED", "LIVE", "FINISHED", "POSTPONED", "CANCELLED"],"order_status": ["PENDING", "PAID", "EXPIRED", "CANCELLED", "REFUNDED", "PARTIALLY_REFUNDED"],"seat_type": ["STANDARD", "WHEELCHAIR", "COMPANION", "OBSTRUCTED_VIEW", "VIP"],"staff_roles_status": ["ACTIVE", "ENDED", "PLANNED", "REVOKED"],"tenant_status": ["ACTIVE", "SUSPENDED", "DEACTIVATED"],"ticket_scan_result": ["VALID_ENTRY", "OVERRIDE_ENTRY", "DUPLICATE", "WRONG_GATE", "WRONG_MATCH", "INVALID_STATUS"],"ticket_status": ["HELD", "VALID", "CHECKED_IN", "EXPIRED", "CANCELLED", "REFUNDED"]
           }
         }
 } as const
