@@ -318,7 +318,7 @@ CREATE TABLE public.gate_assignments (
 );
 
 -- ============================================================================
--- 6. ORDERS, TICKETS
+-- 6. ORDERS, TICKETS & TICKET CHECK-IN
 -- ============================================================================
 
 CREATE TABLE public.orders (
@@ -408,6 +408,7 @@ CREATE TABLE platform.staff (
 );
 
 CREATE TABLE platform.audit_logs (
+-- 6. ORDERS, TICKETS & TICKET CHECK-IN 
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   platform_staff_id uuid NOT NULL REFERENCES platform.staff(id) ON DELETE RESTRICT,
   target_tenant_id uuid REFERENCES public.tenants(id) ON DELETE SET NULL,
