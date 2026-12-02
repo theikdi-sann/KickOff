@@ -1,4 +1,4 @@
-import type { PlatformPermission, PlatformRole } from '../src/roles';
+import type { PlatformPermission, PlatformRole } from '../roles';
 
 export interface PlatformMeResponse {
   staffId: string;

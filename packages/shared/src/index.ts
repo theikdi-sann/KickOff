@@ -12,3 +12,4 @@ export * from './greeting';
 export * from './require';
 export * from './logging';
 export * from './roles';
+export * from './dto';
