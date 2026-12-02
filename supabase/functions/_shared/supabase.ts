@@ -11,11 +11,10 @@ export function createAdminClient(): SupabaseClient {
   );
 }
 
-export async function getAuthenticatedUser(req: Request): Promise<User | null> {
-  const authHeader = req.headers.get('Authorization');
+export function createUserClient(authHeader: string | null): SupabaseClient | null {
   if (!authHeader?.startsWith('Bearer ')) return null;
 
-  const userClient = createClient(
+  return createClient(
     Deno.env.get('SUPABASE_URL')!,
     Deno.env.get('SUPABASE_ANON_KEY')!,
     {
@@ -23,6 +22,11 @@ export async function getAuthenticatedUser(req: Request): Promise<User | null> {
       auth: { autoRefreshToken: false, persistSession: false },
     },
   );
+}
+
+export async function getAuthenticatedUser(req: Request): Promise<User | null> {
+  const userClient = createUserClient(req.headers.get('Authorization'));
+  if (!userClient) return null;
 
   const { data, error } = await userClient.auth.getUser();
   if (error || !data.user) return null;

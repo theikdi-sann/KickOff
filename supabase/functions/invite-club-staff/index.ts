@@ -1,7 +1,6 @@
-import { createClient } from '@supabase/supabase-js';
 import { InviteClubStaffInputSchema } from '../_shared/dto/invite-club-staff.ts';
 import { corsHeaders, errorResponse, jsonResponse } from '../_shared/cors.ts';
-import { createAdminClient, getAuthenticatedUser } from '../_shared/supabase.ts';
+import {createUserClient, createAdminClient, getAuthenticatedUser} from '../_shared/supabase.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -35,14 +34,10 @@ Deno.serve(async (req) => {
   const authHeader = req.headers.get('Authorization')!;
 
   // 3. Verify caller has MANAGE_STAFF capability in this tenant
-  const userClient = createClient(
-    Deno.env.get('SUPABASE_URL')!,
-    Deno.env.get('SUPABASE_ANON_KEY')!,
-    {
-      global: { headers: { Authorization: authHeader } },
-      auth: { autoRefreshToken: false, persistSession: false },
-    },
-  );
+  const userClient = createUserClient(authHeader);
+  if (!userClient) {
+    return errorResponse('Unauthorized', 401);
+  }
 
   const { data: capabilities, error: capError } = await userClient.rpc(
     'get_my_tenant_capabilities',
