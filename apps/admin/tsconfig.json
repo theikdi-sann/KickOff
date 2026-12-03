@@ -15,7 +15,8 @@
     "paths": {
       "@/*": ["./src/*"],
       "@kickoff/shared": ["../../packages/shared/src/index.ts"],
-      "@kickoff/shared/*": ["../../packages/shared/src/*"]
+      "@kickoff/shared/*": ["../../packages/shared/src/*"],
+      "@functions/*": ["../../supabase/functions/*"]
     }
   },
   "include": [

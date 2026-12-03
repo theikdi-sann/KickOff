@@ -1,6 +1,5 @@
 import { corsHeaders, errorResponse, jsonResponse } from '../_shared/cors.ts';
 import { createAdminClient, getAuthenticatedUser } from '../_shared/supabase.ts';
-
 import { OnboardTenantInputSchema } from '../_shared/dto/onboard-tenant.ts';
 
 Deno.serve(async (req) => {
@@ -75,6 +74,7 @@ Deno.serve(async (req) => {
           full_name: input.ownerFullName,
           phone: input.ownerPhone,
         },
+        redirectTo: `${Deno.env.get('ADMIN_APP_URL') ?? 'http://localhost:3000'}/auth/set-password`,
       },
     );
 

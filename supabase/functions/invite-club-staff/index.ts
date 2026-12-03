@@ -94,6 +94,7 @@ Deno.serve(async (req) => {
           full_name: input.fullName,
           phone: input.phone,
         },
+        redirectTo: `${Deno.env.get('ADMIN_APP_URL') ?? 'http://localhost:3000'}/auth/set-password`,
       },
     );
 

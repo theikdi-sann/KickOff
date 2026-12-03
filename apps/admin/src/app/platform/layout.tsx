@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import type { PlatformMeResponse } from '@repo/shared';
+import type { PlatformMeResponse } from '@kickoff/shared';
 
 export default async function PlatformLayout({
   children,

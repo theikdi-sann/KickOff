@@ -12,18 +12,37 @@ export default function SetPasswordPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const supabase = createClient();
+  // @supabase/ssr hardcodes flowType "pkce", but GoTrue invite/recovery
+  // links are implicit-flow (#access_token). setSession is the only way
+  // the browser client accepts these links.
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  const access_token = params.get('access_token');
+  const refresh_token = params.get('refresh_token');
+  const type = params.get('type');
+  const errorDescription = params.get('error_description');
 
-    // Supabase browser client automatically parses the #access_token hash on load
-    supabase.auth.getSession().then(({ data, error: sessionError }) => {
+  if (errorDescription) {
+    setError(errorDescription);
+    return;
+  }
+
+  if (!access_token || !refresh_token || (type !== 'invite' && type !== 'recovery')) {
+    setError('Invitation link is invalid or has expired. Ask an admin to resend it.');
+    return;
+  }
+
+  const supabase = createClient();
+  supabase.auth
+    .setSession({ access_token, refresh_token })
+    .then(({ data, error: sessionError }) => {
+      window.history.replaceState(null, '', window.location.pathname);
       if (sessionError || !data.session) {
         setError('Invitation link is invalid or has expired. Ask an admin to resend it.');
       } else {
         setReady(true);
       }
     });
-  }, []);
-
+}, []);
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
