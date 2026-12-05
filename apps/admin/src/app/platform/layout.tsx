@@ -1,6 +1,13 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import type { PlatformMeResponse } from '@kickoff/shared';
+import { NavItem, PortalNav } from '@/components/portal-nav';
+import { SignOutButton } from '@/components/sign-out-button';
+
+const platformNavItems: NavItem[] = [
+  { href: '/platform', label: 'Overview', exact: true },
+  { href: '/platform/tenants', label: 'Onboard & Clubs' },
+];
 
 export default async function PlatformLayout({
   children,
@@ -31,16 +38,23 @@ export default async function PlatformLayout({
   if (!res.ok) redirect('/unauthorized');
 
   const me: PlatformMeResponse = await res.json();
-
+  
   return (
-    <div className="min-h-screen">
-      <header className="flex items-center justify-between border-b px-6 py-3">
-        <span className="font-semibold">Kick Off Platform</span>
-        <span className="text-sm text-neutral-600">
-          {me.email} ({me.role})
-        </span>
-      </header>
-      <div className="p-6">{children}</div>
+    <div className="flex min-h-screen">
+      <aside className="flex w-56 flex-col justify-between border-r bg-neutral-50 p-4">
+        <div className="space-y-6">
+          <div>
+            <div className="font-semibold">Kick Off Platform</div>
+            <div className="text-xs text-neutral-500">{me.role}</div>
+          </div>
+          <PortalNav items={platformNavItems} />
+        </div>
+        <div className="space-y-2 border-t pt-4">
+          <div className="truncate text-xs text-neutral-600">{me.email}</div>
+          <SignOutButton />
+        </div>
+      </aside>
+      <div className="flex-1 p-6">{children}</div>
     </div>
   );
 }
