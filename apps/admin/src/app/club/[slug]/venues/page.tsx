@@ -1,0 +1,98 @@
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
+import { CreateVenueForm } from './create-venue-form';
+
+export default async function ClubVenuesPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const supabase = await createClient();
+
+  const { data: tenant } = await supabase
+    .from('tenants')
+    .select('id, name')
+    .eq('slug', slug)
+    .maybeSingle();
+
+  if (!tenant) notFound();
+
+  const { data: capabilities } = await supabase.rpc('get_my_tenant_capabilities', {
+    p_tenant_id: tenant.id,
+  });
+
+  const canManageVenues = Array.isArray(capabilities) && capabilities.includes('MANAGE_VENUES');
+  const canManageGates = Array.isArray(capabilities) && capabilities.includes('MANAGE_GATES');
+
+  if (!canManageVenues && !canManageGates) {
+    redirect(`/club/${slug}`);
+  }
+
+  // Gates belong to zones, not venues, so there is no `venues -> gates`
+  // relationship to embed. Count zones on the venue and sum gate counts
+  // per venue from the zone rows instead.
+  const [{ data: venues }, { data: zoneStats }] = await Promise.all([
+    supabase
+      .from('venues')
+      .select('id, name, city, capacity, zones(count)')
+      .eq('tenant_id', tenant.id)
+      .order('name'),
+    supabase.from('zones').select('venue_id, gates(count)').eq('tenant_id', tenant.id),
+  ]);
+
+  const gateCountByVenueId = new Map<string, number>();
+  for (const zone of zoneStats ?? []) {
+    const gateCount = zone.gates[0]?.count ?? 0;
+    gateCountByVenueId.set(
+      zone.venue_id,
+      (gateCountByVenueId.get(zone.venue_id) ?? 0) + gateCount,
+    );
+  }
+
+  return (
+    <main className="space-y-8">
+      <div>
+        <h1 className="text-2xl font-semibold">Venues &amp; Gates</h1>
+        <p className="text-sm text-neutral-600">
+          Manage stadiums, seating zones, and entry gates for {tenant.name}.
+        </p>
+      </div>
+
+      {canManageVenues && <CreateVenueForm tenantId={tenant.id} />}
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-medium">Stadiums ({venues?.length ?? 0})</h2>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {(venues ?? []).map((venue) => {
+            const zoneCount = venue.zones[0]?.count ?? 0;
+            const gateCount = gateCountByVenueId.get(venue.id) ?? 0;
+
+            return (
+              <Link
+                key={venue.id}
+                href={`/club/${slug}/venues/${venue.id}`}
+                className="block rounded border p-4 transition-colors hover:bg-neutral-50"
+              >
+                <div className="flex items-start justify-between">
+                  <div>
+                    <div className="font-semibold">{venue.name}</div>
+                    <div className="text-xs text-neutral-500">
+                      {venue.city ?? 'No city'} · Capacity {venue.capacity?.toLocaleString() ?? '—'}
+                    </div>
+                  </div>
+                  <span className="text-xs font-medium text-neutral-600">Manage →</span>
+                </div>
+                <div className="mt-3 flex gap-3 text-xs text-neutral-600">
+                  <span className="rounded bg-neutral-100 px-2 py-0.5">{zoneCount} Zones</span>
+                  <span className="rounded bg-neutral-100 px-2 py-0.5">{gateCount} Gates</span>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+    </main>
+  );
+}

@@ -1,0 +1,131 @@
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
+import { CreateGateForm, CreateZoneForm } from './venue-forms';
+
+export default async function VenueDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string; venueId: string }>;
+}) {
+  const { slug, venueId } = await params;
+  const supabase = await createClient();
+
+  const { data: tenant } = await supabase
+    .from('tenants')
+    .select('id, name')
+    .eq('slug', slug)
+    .maybeSingle();
+
+  if (!tenant) notFound();
+
+  const { data: capabilities } = await supabase.rpc('get_my_tenant_capabilities', {
+    p_tenant_id: tenant.id,
+  });
+
+  const canManageVenues = Array.isArray(capabilities) && capabilities.includes('MANAGE_VENUES');
+  const canManageGates = Array.isArray(capabilities) && capabilities.includes('MANAGE_GATES');
+
+  if (!canManageVenues && !canManageGates) {
+    redirect(`/club/${slug}`);
+  }
+
+  const [{ data: venue }, { data: zoneRows }] = await Promise.all([
+    supabase
+      .from('venues')
+      .select('id, name, city, address, capacity')
+      .eq('id', venueId)
+      .eq('tenant_id', tenant.id)
+      .maybeSingle(),
+    supabase
+      .from('zones')
+      .select('id, name, code, zone_type, capacity, gates(id, name, code)')
+      .eq('venue_id', venueId)
+      .eq('tenant_id', tenant.id)
+      .order('name'),
+  ]);
+
+  if (!venue) notFound();
+
+  const zones = zoneRows ?? [];
+  const gates = zones.flatMap((zone) =>
+    (zone.gates ?? []).map((gate) => ({ ...gate, zoneName: zone.name })),
+  );
+  const zoneOptions = zones.map((zone) => ({ id: zone.id, name: zone.name }));
+
+  return (
+    <main className="space-y-8">
+      <div>
+        <Link href={`/club/${slug}/venues`} className="text-xs text-neutral-500 hover:underline">
+          ← Back to Venues
+        </Link>
+        <h1 className="mt-1 text-2xl font-semibold">{venue.name}</h1>
+        <p className="text-sm text-neutral-600">
+          {venue.city ?? 'No city'} · Capacity {venue.capacity?.toLocaleString() ?? '—'}
+        </p>
+      </div>
+
+      {/* Zones Section */}
+      <section className="space-y-4">
+        <h2 className="text-lg font-medium">Zones ({zones.length})</h2>
+        {canManageVenues && <CreateZoneForm tenantId={tenant.id} venueId={venue.id} />}
+        <div className="overflow-x-auto rounded border">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b bg-neutral-50">
+              <tr>
+                <th className="px-4 py-2 font-medium">Code</th>
+                <th className="px-4 py-2 font-medium">Name</th>
+                <th className="px-4 py-2 font-medium">Type</th>
+                <th className="px-4 py-2 font-medium">Capacity</th>
+                <th className="px-4 py-2 font-medium">Gates</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {zones.map((zone) => (
+                <tr key={zone.id}>
+                  <td className="px-4 py-2 font-mono text-xs">{zone.code ?? '—'}</td>
+                  <td className="px-4 py-2 font-medium">{zone.name}</td>
+                  <td className="px-4 py-2 text-xs">{zone.zone_type}</td>
+                  <td className="px-4 py-2">{zone.capacity?.toLocaleString() ?? '—'}</td>
+                  <td className="px-4 py-2">{zone.gates?.length ?? 0}</td>
+                </tr>
+              ))}
+              {zones.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="px-4 py-3 text-sm text-neutral-500">
+                    No zones yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Gates Section */}
+      <section className="space-y-4">
+        <h2 className="text-lg font-medium">Entry Gates ({gates.length})</h2>
+        {canManageGates &&
+          (zoneOptions.length > 0 ? (
+            <CreateGateForm tenantId={tenant.id} zones={zoneOptions} />
+          ) : (
+            <p className="rounded border bg-neutral-50 p-3 text-sm text-neutral-600">
+              Create a zone before adding entry gates.
+            </p>
+          ))}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {gates.map((gate) => (
+            <div key={gate.id} className="rounded border p-3">
+              <div className="font-mono text-xs text-neutral-500">{gate.code ?? '—'}</div>
+              <div className="font-medium">{gate.name}</div>
+              <div className="text-xs text-neutral-500">{gate.zoneName}</div>
+            </div>
+          ))}
+          {gates.length === 0 && (
+            <p className="text-sm text-neutral-500">No gates yet.</p>
+          )}
+        </div>
+      </section>
+    </main>
+  );
+}
