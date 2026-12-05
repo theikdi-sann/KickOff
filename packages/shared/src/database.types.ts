@@ -443,14 +443,14 @@ isOneToOne: false
                   ]
                 },"tenants": {
                   Row: {
-                    "application_fee_bps": number,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"currency": string,"erased_at": string | null,"id": string,"locale": string,"logo_url": string | null,"name": string,"offboarded_at": string | null,"onboarded_at": string | null,"primary_color": string | null,"slug": string,"status": Database["public"]['Enums']["tenant_status"],"stripe_account_id": string | null,"support_email": string | null,"timezone": string,"updated_at": string,"website_url": string | null
+                    "application_fee_bps": number,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"currency": string,"erased_at": string | null,"gate_open_offset_minutes": number,"id": string,"locale": string,"logo_url": string | null,"name": string,"offboarded_at": string | null,"onboarded_at": string | null,"primary_color": string | null,"slug": string,"status": Database["public"]['Enums']["tenant_status"],"stripe_account_id": string | null,"support_email": string | null,"timezone": string,"updated_at": string,"website_url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "application_fee_bps"?: number,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency": string,"erased_at"?: string | null,"id"?: string,"locale": string,"logo_url"?: string | null,"name": string,"offboarded_at"?: string | null,"onboarded_at"?: string | null,"primary_color"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["tenant_status"],"stripe_account_id"?: string | null,"support_email"?: string | null,"timezone": string,"updated_at"?: string,"website_url"?: string | null
+                    "application_fee_bps"?: number,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency": string,"erased_at"?: string | null,"gate_open_offset_minutes"?: number,"id"?: string,"locale": string,"logo_url"?: string | null,"name": string,"offboarded_at"?: string | null,"onboarded_at"?: string | null,"primary_color"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["tenant_status"],"stripe_account_id"?: string | null,"support_email"?: string | null,"timezone": string,"updated_at"?: string,"website_url"?: string | null
                   }
                   Update: {
-                    "application_fee_bps"?: number,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency"?: string,"erased_at"?: string | null,"id"?: string,"locale"?: string,"logo_url"?: string | null,"name"?: string,"offboarded_at"?: string | null,"onboarded_at"?: string | null,"primary_color"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["tenant_status"],"stripe_account_id"?: string | null,"support_email"?: string | null,"timezone"?: string,"updated_at"?: string,"website_url"?: string | null
+                    "application_fee_bps"?: number,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency"?: string,"erased_at"?: string | null,"gate_open_offset_minutes"?: number,"id"?: string,"locale"?: string,"logo_url"?: string | null,"name"?: string,"offboarded_at"?: string | null,"onboarded_at"?: string | null,"primary_color"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["tenant_status"],"stripe_account_id"?: string | null,"support_email"?: string | null,"timezone"?: string,"updated_at"?: string,"website_url"?: string | null
                   }
                   Relationships: [
                     
@@ -647,6 +647,9 @@ isOneToOne: false
 { Args: { "p_gate_id"?: string,"p_is_override"?: boolean,"p_match_id": string,"p_override_reason"?: string,"p_tenant_id": string,"p_ticket_id": string }; Returns: {
               "log_id": string,"scan_result": Database["public"]['Enums']["ticket_scan_result"],"scanned_at": string
             }[]
+                           },
+"set_gate_open_offset":
+{ Args: { "p_minutes": number,"p_tenant_id": string }; Returns: number
                            }
           }
           Enums: {

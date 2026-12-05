@@ -36,7 +36,7 @@ export default async function ClubVenuesPage({
   const [{ data: venues }, { data: zoneStats }] = await Promise.all([
     supabase
       .from('venues')
-      .select('id, name, city, capacity, zones(count)')
+      .select('id, name, city, capacity, is_home, is_default, zones(count)')
       .eq('tenant_id', tenant.id)
       .order('name'),
     supabase.from('zones').select('venue_id, gates(count)').eq('tenant_id', tenant.id),
@@ -77,7 +77,19 @@ export default async function ClubVenuesPage({
               >
                 <div className="flex items-start justify-between">
                   <div>
-                    <div className="font-semibold">{venue.name}</div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold">{venue.name}</span>
+                      {venue.is_home && (
+                        <span className="rounded bg-green-100 px-2 py-0.5 text-[11px] font-medium text-green-800">
+                          Home
+                        </span>
+                      )}
+                      {venue.is_default && (
+                        <span className="rounded bg-blue-100 px-2 py-0.5 text-[11px] font-medium text-blue-800">
+                          Default
+                        </span>
+                      )}
+                    </div>
                     <div className="text-xs text-neutral-500">
                       {venue.city ?? 'No city'} · Capacity {venue.capacity?.toLocaleString() ?? '—'}
                     </div>

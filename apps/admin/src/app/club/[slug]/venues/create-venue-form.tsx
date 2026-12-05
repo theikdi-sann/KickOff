@@ -11,6 +11,8 @@ export function CreateVenueForm({ tenantId }: { tenantId: string }) {
   const [city, setCity] = useState('');
   const [address, setAddress] = useState('');
   const [capacity, setCapacity] = useState('15000');
+  const [isHome, setIsHome] = useState(false);
+  const [isDefault, setIsDefault] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,6 +31,8 @@ export function CreateVenueForm({ tenantId }: { tenantId: string }) {
       city: city.trim() || undefined,
       address: address.trim() || undefined,
       capacity,
+      isHome,
+      isDefault,
     });
 
     if (!parsed.success) {
@@ -52,6 +56,8 @@ export function CreateVenueForm({ tenantId }: { tenantId: string }) {
         city: parsed.data.city,
         address: parsed.data.address ?? null,
         capacity: parsed.data.capacity,
+        is_home: parsed.data.isHome,
+        is_default: parsed.data.isDefault,
       });
 
       if (insertError) {
@@ -59,11 +65,19 @@ export function CreateVenueForm({ tenantId }: { tenantId: string }) {
         return;
       }
 
-      setSuccessMsg(`Created venue "${parsed.data.name}".`);
+      setSuccessMsg(
+        parsed.data.isDefault
+          ? `Created venue "${parsed.data.name}" as the default home stadium.`
+          : parsed.data.isHome
+            ? `Created venue "${parsed.data.name}" as a home venue.`
+            : `Created venue "${parsed.data.name}".`,
+      );
       setName('');
       setCity('');
       setAddress('');
       setCapacity('15000');
+      setIsHome(false);
+      setIsDefault(false);
       router.refresh();
     } catch {
       setError('Unexpected error while creating venue.');
@@ -132,6 +146,47 @@ export function CreateVenueForm({ tenantId }: { tenantId: string }) {
           onChange={(e) => setAddress(e.target.value)}
           className="w-full rounded border px-3 py-2"
         />
+      </div>
+
+      <div className="space-y-2 rounded border bg-neutral-50 p-3 text-sm">
+        <label className="flex items-start gap-2">
+          <input
+            type="checkbox"
+            checked={isHome}
+            onChange={(e) => {
+              const checked = e.target.checked;
+              setIsHome(checked);
+              if (!checked) setIsDefault(false);
+            }}
+            className="mt-0.5"
+          />
+          <span>
+            <span className="font-medium">Home venue</span>
+            <span className="mt-0.5 block text-xs text-neutral-600">
+              You can have several home venues.
+            </span>
+          </span>
+        </label>
+
+        <label className="flex items-start gap-2">
+          <input
+            type="checkbox"
+            checked={isDefault}
+            onChange={(e) => {
+              const checked = e.target.checked;
+              setIsDefault(checked);
+              if (checked) setIsHome(true);
+            }}
+            className="mt-0.5"
+          />
+          <span>
+            <span className="font-medium">Default home stadium</span>
+            <span className="mt-0.5 block text-xs text-neutral-600">
+              Only one default is allowed. New home matches use it automatically;
+              choosing this replaces the current default.
+            </span>
+          </span>
+        </label>
       </div>
 
       {error && <p className="rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
