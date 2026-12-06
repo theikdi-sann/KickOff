@@ -26,3 +26,5 @@ test-results/
 # Generated artifacts
 *.pdf
 .aider*
+
+google-services.json
