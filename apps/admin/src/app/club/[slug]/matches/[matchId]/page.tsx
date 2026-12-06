@@ -29,28 +29,31 @@ export default async function MatchDetailPage({
 
   const { data: match } = await supabase
     .from('matches')
-    .select('id, title, opponent_name, kickoff_at, status, venue_id, venue:venues(name)')
+    .select(
+      'id, competition, season, opponent, opponent_short, opponent_logo_url, is_home_game, kick_off_at, gates_open_at, sales_open_at, sales_close_at, status, venue_id, venue:venues(id, name)',
+    )
     .eq('id', matchId)
     .eq('tenant_id', tenant.id)
     .maybeSingle();
 
   if (!match) notFound();
 
-  const [{ data: zones }, { data: prices }] = await Promise.all([
-    supabase
-      .from('zones')
-      .select('id, code, name, zone_type, capacity')
-      .eq('venue_id', match.venue_id)
-      .eq('tenant_id', tenant.id)
-      .order('code'),
-    supabase
-      .from('match_zone_prices')
-      .select('zone_id, price_minor')
-      .eq('match_id', match.id)
-      .eq('tenant_id', tenant.id),
-  ]);
+  const { data: prices } = await supabase
+    .from('match_zone_prices')
+    .select('zone_id, price')
+    .eq('match_id', match.id)
+    .eq('tenant_id', tenant.id);
 
-  const priceByZone = new Map((prices ?? []).map((p) => [p.zone_id, p.price_minor]));
+  const { data: zones } = match.venue_id
+    ? await supabase
+        .from('zones')
+        .select('id, code, name, zone_type, capacity')
+        .eq('venue_id', match.venue_id)
+        .eq('tenant_id', tenant.id)
+        .order('code')
+    : { data: [] };
+
+  const priceByZone = new Map((prices ?? []).map((p) => [p.zone_id, p.price]));
   const venueName = Array.isArray(match.venue) ? match.venue[0]?.name : match.venue?.name;
 
   return (
@@ -60,9 +63,20 @@ export default async function MatchDetailPage({
           <Link href={`/club/${slug}/matches`} className="text-xs text-neutral-500 hover:underline">
             ← Back to Matches
           </Link>
-          <h1 className="mt-1 text-2xl font-semibold">{match.title}</h1>
+          <h1 className="mt-1 text-2xl font-semibold">
+            {match.is_home_game ? 'vs' : '@'} {match.opponent}
+          </h1>
           <p className="text-sm text-neutral-600">
-            vs {match.opponent_name} · {venueName} · {new Date(match.kickoff_at).toLocaleString()}
+            {match.competition} · {match.season} · {venueName ?? 'No venue'} ·{' '}
+            {new Date(match.kick_off_at).toLocaleString()}
+          </p>
+          <p className="mt-1 text-xs text-neutral-500">
+            {match.gates_open_at
+              ? `Gates open ${new Date(match.gates_open_at).toLocaleString()}`
+              : 'Gates open time not set'}
+            {match.sales_close_at
+              ? ` · Sales close ${new Date(match.sales_close_at).toLocaleString()}`
+              : ''}
           </p>
         </div>
         <MatchStatusButton matchId={match.id} currentStatus={match.status} />
@@ -70,31 +84,42 @@ export default async function MatchDetailPage({
 
       <section className="space-y-3">
         <h2 className="text-lg font-medium">Zone Pricing</h2>
-        <div className="overflow-x-auto rounded border">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b bg-neutral-50">
-              <tr>
-                <th className="px-4 py-2 font-medium">Code</th>
-                <th className="px-4 py-2 font-medium">Zone</th>
-                <th className="px-4 py-2 font-medium">Type</th>
-                <th className="px-4 py-2 font-medium">Capacity</th>
-                <th className="px-4 py-2 font-medium">Ticket Price</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(zones ?? []).map((zone) => (
-                <ZonePriceRow
-                  key={zone.id}
-                  tenantId={tenant.id}
-                  matchId={match.id}
-                  zone={zone}
-                  currency={tenant.currency ?? 'THB'}
-                  initialPriceMinor={priceByZone.get(zone.id) ?? null}
-                />
-              ))}
-            </tbody>
-          </table>
-        </div>
+        {!match.venue_id ? (
+          <p className="rounded border bg-neutral-50 p-4 text-sm text-neutral-600">
+            No venue is set for this match, so there are no zones to price. Edit the
+            match or create an away venue under Venues &amp; Gates.
+          </p>
+        ) : (zones ?? []).length === 0 ? (
+          <p className="rounded border bg-neutral-50 p-4 text-sm text-neutral-600">
+            This venue has no zones yet. Add zones under Venues &amp; Gates first.
+          </p>
+        ) : (
+          <div className="overflow-x-auto rounded border">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b bg-neutral-50">
+                <tr>
+                  <th className="px-4 py-2 font-medium">Code</th>
+                  <th className="px-4 py-2 font-medium">Zone</th>
+                  <th className="px-4 py-2 font-medium">Type</th>
+                  <th className="px-4 py-2 font-medium">Capacity</th>
+                  <th className="px-4 py-2 font-medium">Ticket Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(zones ?? []).map((zone) => (
+                  <ZonePriceRow
+                    key={zone.id}
+                    tenantId={tenant.id}
+                    matchId={match.id}
+                    zone={zone}
+                    currency={tenant.currency}
+                    initialPrice={priceByZone.get(zone.id) ?? null}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </main>
   );

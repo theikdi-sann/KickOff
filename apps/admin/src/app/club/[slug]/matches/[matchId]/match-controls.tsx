@@ -16,7 +16,8 @@ export function MatchStatusButton({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const nextStatus = currentStatus === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED';
+  const canToggle = currentStatus === 'DRAFT' || currentStatus === 'SCHEDULED';
+  const nextStatus = currentStatus === 'SCHEDULED' ? 'DRAFT' : 'SCHEDULED';
 
   async function handleToggle() {
     setError(null);
@@ -39,19 +40,24 @@ export function MatchStatusButton({
   }
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-1 text-right">
       <button
         type="button"
         onClick={handleToggle}
-        disabled={loading}
+        disabled={loading || !canToggle}
         className="rounded bg-black px-4 py-2 text-sm text-white disabled:opacity-50"
       >
         {loading
           ? 'Updating...'
-          : currentStatus === 'PUBLISHED'
-            ? 'Unpublish (Set Draft)'
-            : 'Publish Match'}
+          : !canToggle
+            ? `Status: ${currentStatus}`
+            : currentStatus === 'SCHEDULED'
+              ? 'Revert to Draft'
+              : 'Publish (Schedule)'}
       </button>
+      {!canToggle && (
+        <p className="text-xs text-neutral-500">Only Draft and Scheduled can be toggled here.</p>
+      )}
       {error && <p className="text-xs text-red-600">{error}</p>}
     </div>
   );
@@ -62,17 +68,23 @@ export function ZonePriceRow({
   matchId,
   zone,
   currency,
-  initialPriceMinor,
+  initialPrice,
 }: {
   tenantId: string;
   matchId: string;
-  zone: { id: string; code: string; name: string; zone_type: string; capacity: number };
+  zone: {
+    id: string;
+    code: string | null;
+    name: string;
+    zone_type: string;
+    capacity: number | null;
+  };
   currency: string;
-  initialPriceMinor: number | null;
+  initialPrice: number | null;
 }) {
   const router = useRouter();
   const [priceMajor, setPriceMajor] = useState(
-    initialPriceMinor !== null ? String(initialPriceMinor / 100) : '',
+    initialPrice !== null ? String(initialPrice) : '',
   );
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -103,9 +115,10 @@ export function ZonePriceRow({
           tenant_id: parsed.data.tenantId,
           match_id: parsed.data.matchId,
           zone_id: parsed.data.zoneId,
-          price_minor: Math.round(parsed.data.priceMajor * 100),
+          price: parsed.data.priceMajor,
+          is_active: parsed.data.isActive,
         },
-        { onConflict: 'match_id,zone_id' },
+        { onConflict: 'tenant_id,match_id,zone_id' },
       );
 
       if (upsertError) {
@@ -122,10 +135,12 @@ export function ZonePriceRow({
 
   return (
     <tr className="border-b">
-      <td className="px-4 py-2 font-mono text-xs">{zone.code}</td>
+      <td className="px-4 py-2 font-mono text-xs">{zone.code ?? '—'}</td>
       <td className="px-4 py-2 font-medium">{zone.name}</td>
       <td className="px-4 py-2 text-xs text-neutral-600">{zone.zone_type}</td>
-      <td className="px-4 py-2 text-neutral-600">{zone.capacity.toLocaleString()}</td>
+      <td className="px-4 py-2 text-neutral-600">
+        {zone.capacity?.toLocaleString() ?? '—'}
+      </td>
       <td className="px-4 py-2">
         <form onSubmit={handleSave} className="flex items-center gap-2">
           <input

@@ -20,6 +20,19 @@ function subtractMinutes(value: string, minutes: number): string {
   return new Date(time - minutes * 60_000).toLocaleString();
 }
 
+function toLocalInputValue(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
+    date.getHours(),
+  )}:${pad(date.getMinutes())}`;
+}
+
+function shiftMinutesLocal(value: string, minutes: number): string {
+  const time = new Date(value).getTime();
+  if (Number.isNaN(time)) return '';
+  return toLocalInputValue(new Date(time + minutes * 60_000));
+}
+
 export function CreateMatchForm({
   tenantId,
   venues,
@@ -51,6 +64,16 @@ export function CreateMatchForm({
   const computedGatesOpenAt = kickoffAt
     ? subtractMinutes(kickoffAt, gateOpenOffsetMinutes)
     : null;
+
+  const suggestedSalesCloseAt = kickoffAt
+    ? shiftMinutesLocal(kickoffAt, -gateOpenOffsetMinutes)
+    : '';
+  const salesOpenMax = salesCloseAt
+    ? shiftMinutesLocal(salesCloseAt, -1)
+    : kickoffAt
+      ? shiftMinutesLocal(kickoffAt, -1)
+      : undefined;
+  const salesCloseMin = salesOpenAt ? shiftMinutesLocal(salesOpenAt, 1) : undefined;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -250,7 +273,14 @@ export function CreateMatchForm({
             type="datetime-local"
             required
             value={kickoffAt}
-            onChange={(e) => setKickoffAt(e.target.value)}
+            onChange={(e) => {
+              const value = e.target.value;
+              setKickoffAt(value);
+              // Decision C: suggest closing sales when gates open.
+              if (value && !salesCloseAt) {
+                setSalesCloseAt(shiftMinutesLocal(value, -gateOpenOffsetMinutes));
+              }
+            }}
             className="w-full rounded border px-3 py-2 text-sm"
           />
           {fieldErrors.kickoffAt && (
@@ -267,6 +297,7 @@ export function CreateMatchForm({
           <label className="mb-1 block text-sm font-medium">Ticket Sales Open</label>
           <input
             type="datetime-local"
+            max={salesOpenMax}
             value={salesOpenAt}
             onChange={(e) => setSalesOpenAt(e.target.value)}
             className="w-full rounded border px-3 py-2 text-sm"
@@ -274,12 +305,17 @@ export function CreateMatchForm({
           {fieldErrors.salesOpenAt && (
             <p className="mt-1 text-xs text-red-600">{fieldErrors.salesOpenAt[0]}</p>
           )}
+          <p className="mt-1 text-xs text-neutral-500">
+            Must be before sales close and kickoff.
+          </p>
         </div>
 
         <div>
           <label className="mb-1 block text-sm font-medium">Ticket Sales Close</label>
           <input
             type="datetime-local"
+            min={salesCloseMin}
+            max={kickoffAt || undefined}
             value={salesCloseAt}
             onChange={(e) => setSalesCloseAt(e.target.value)}
             className="w-full rounded border px-3 py-2 text-sm"
@@ -287,6 +323,18 @@ export function CreateMatchForm({
           {fieldErrors.salesCloseAt && (
             <p className="mt-1 text-xs text-red-600">{fieldErrors.salesCloseAt[0]}</p>
           )}
+          <div className="mt-1 flex items-center gap-2">
+            <p className="text-xs text-neutral-500">On or before kickoff.</p>
+            {suggestedSalesCloseAt && (
+              <button
+                type="button"
+                onClick={() => setSalesCloseAt(suggestedSalesCloseAt)}
+                className="text-xs font-medium text-neutral-700 underline"
+              >
+                Use gates-open time
+              </button>
+            )}
+          </div>
         </div>
 
         <div>

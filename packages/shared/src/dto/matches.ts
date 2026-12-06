@@ -63,7 +63,37 @@ export const CreateMatchInputSchema = z
   .refine((data) => !data.isHomeGame || Boolean(data.venueId), {
     message: 'Select a venue for a home match',
     path: ['venueId'],
-  });
+  })
+  .refine(
+    (data) => {
+      if (!data.salesOpenAt || !data.salesCloseAt) return true;
+      return Date.parse(data.salesOpenAt) < Date.parse(data.salesCloseAt);
+    },
+    {
+      message: 'Sales must open before they close',
+      path: ['salesCloseAt'],
+    },
+  )
+  .refine(
+    (data) => {
+      if (!data.salesOpenAt) return true;
+      return Date.parse(data.salesOpenAt) < Date.parse(data.kickoffAt);
+    },
+    {
+      message: 'Sales must open before kickoff',
+      path: ['salesOpenAt'],
+    },
+  )
+  .refine(
+    (data) => {
+      if (!data.salesCloseAt) return true;
+      return Date.parse(data.salesCloseAt) <= Date.parse(data.kickoffAt);
+    },
+    {
+      message: 'Sales must close on or before kickoff',
+      path: ['salesCloseAt'],
+    },
+  );
 
 export type CreateMatchInput = z.infer<typeof CreateMatchInputSchema>;
 
