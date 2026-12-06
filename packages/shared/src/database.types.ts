@@ -648,6 +648,11 @@ isOneToOne: false
               "log_id": string,"scan_result": Database["public"]['Enums']["ticket_scan_result"],"scanned_at": string
             }[]
                            },
+"scan_ticket_by_token":
+{ Args: { "p_gate_id"?: string,"p_is_override"?: boolean,"p_match_id": string,"p_override_reason"?: string,"p_qr_token": string,"p_tenant_id": string }; Returns: {
+              "log_id": string,"scan_result": Database["public"]['Enums']["ticket_scan_result"],"scanned_at": string
+            }[]
+                           },
 "set_gate_open_offset":
 { Args: { "p_minutes": number,"p_tenant_id": string }; Returns: number
                            }

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { MatchStatusButton, ZonePriceRow } from './match-controls';
+import { GateAssignments } from './gate-assignments';
 
 export default async function MatchDetailPage({
   params,
@@ -53,8 +54,50 @@ export default async function MatchDetailPage({
         .order('code')
     : { data: [] };
 
+  const [{ data: assignments }, { data: staff }, { data: gates }] = await Promise.all([
+    supabase
+      .from('gate_assignments')
+      .select('staff_id, gate_id')
+      .eq('tenant_id', tenant.id)
+      .eq('match_id', match.id),
+    supabase
+      .from('staff')
+      .select('id, full_name, profile:profiles(full_name, email)')
+      .eq('tenant_id', tenant.id)
+      .eq('employment_status', 'ACTIVE')
+      .order('full_name'),
+    match.venue_id
+      ? supabase
+          .from('gates')
+          .select('id, name, code, zone:zones!inner(id, name, venue_id)')
+          .eq('tenant_id', tenant.id)
+          .eq('zones.venue_id', match.venue_id)
+          .order('name')
+      : Promise.resolve({ data: [] }),
+  ]);
+
   const priceByZone = new Map((prices ?? []).map((p) => [p.zone_id, p.price]));
   const venueName = Array.isArray(match.venue) ? match.venue[0]?.name : match.venue?.name;
+
+  const staffOptions = (staff ?? []).map((member) => {
+    const profile = Array.isArray(member.profile) ? member.profile[0] : member.profile;
+    const name = member.full_name ?? profile?.full_name ?? 'Unnamed staff';
+    return {
+      id: member.id,
+      name,
+      email: profile?.email ?? '',
+    };
+  });
+
+  const gateOptions = (gates ?? []).map((gate) => {
+    const zone = Array.isArray(gate.zone) ? gate.zone[0] : gate.zone;
+    return {
+      id: gate.id,
+      name: gate.name,
+      code: gate.code,
+      zoneName: zone?.name ?? null,
+    };
+  });
 
   return (
     <main className="space-y-8">
@@ -119,6 +162,31 @@ export default async function MatchDetailPage({
               </tbody>
             </table>
           </div>
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-lg font-medium">Gate Assignments</h2>
+          <p className="text-sm text-neutral-600">
+            Check-in staff can only scan at gates they are assigned to for this match.
+          </p>
+        </div>
+        {!match.venue_id ? (
+          <p className="rounded border bg-neutral-50 p-4 text-sm text-neutral-600">
+            No venue is set for this match, so there are no gates to assign.
+          </p>
+        ) : (
+          <GateAssignments
+            tenantId={tenant.id}
+            matchId={match.id}
+            staff={staffOptions}
+            gates={gateOptions}
+            assignments={(assignments ?? []).map((assignment) => ({
+              staffId: assignment.staff_id,
+              gateId: assignment.gate_id,
+            }))}
+          />
         )}
       </section>
     </main>
