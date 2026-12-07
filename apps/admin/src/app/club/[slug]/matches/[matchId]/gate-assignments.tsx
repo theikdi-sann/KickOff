@@ -8,6 +8,7 @@ type StaffOption = {
   id: string;
   name: string;
   email: string;
+  canScan: boolean;
 };
 
 type GateOption = {
@@ -40,9 +41,13 @@ export function GateAssignments({
     () => new Set(assignments.map((assignment) => assignment.staffId)),
     [assignments],
   );
+  const scanCapableStaff = useMemo(
+    () => staff.filter((member) => member.canScan),
+    [staff],
+  );
   const availableStaff = useMemo(
-    () => staff.filter((member) => !assignedStaffIds.has(member.id)),
-    [staff, assignedStaffIds],
+    () => scanCapableStaff.filter((member) => !assignedStaffIds.has(member.id)),
+    [scanCapableStaff, assignedStaffIds],
   );
 
   const [staffId, setStaffId] = useState(availableStaff[0]?.id ?? '');
@@ -170,7 +175,9 @@ export function GateAssignments({
         <p className="rounded border bg-neutral-50 p-4 text-sm text-neutral-600">
           {staff.length === 0
             ? 'There are no active staff to assign.'
-            : 'Every active staff member is already assigned to a gate for this match.'}
+            : scanCapableStaff.length === 0
+              ? 'No active staff hold SCAN_TICKETS or OVERRIDE_CHECKIN. Grant one of those capabilities first.'
+              : 'Every scan-capable staff member is already assigned to a gate for this match.'}
         </p>
       ) : (
         <form onSubmit={handleAdd} className="flex flex-wrap items-end gap-3">

@@ -457,14 +457,14 @@ isOneToOne: false
                   ]
                 },"ticket_scan_logs": {
                   Row: {
-                    "gate_id": string | null,"id": string,"match_id": string,"override_reason": string | null,"scan_result": Database["public"]['Enums']["ticket_scan_result"],"scanned_at": string,"scanned_by_staff_id": string,"tenant_id": string,"ticket_id": string
+                    "gate_id": string,"id": string,"match_id": string,"override_reason": string | null,"scan_result": Database["public"]['Enums']["ticket_scan_result"],"scanned_at": string,"scanned_by_staff_id": string,"tenant_id": string,"ticket_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "gate_id"?: string | null,"id"?: string,"match_id": string,"override_reason"?: string | null,"scan_result": Database["public"]['Enums']["ticket_scan_result"],"scanned_at"?: string,"scanned_by_staff_id": string,"tenant_id": string,"ticket_id": string
+                    "gate_id": string,"id"?: string,"match_id": string,"override_reason"?: string | null,"scan_result": Database["public"]['Enums']["ticket_scan_result"],"scanned_at"?: string,"scanned_by_staff_id": string,"tenant_id": string,"ticket_id": string
                   }
                   Update: {
-                    "gate_id"?: string | null,"id"?: string,"match_id"?: string,"override_reason"?: string | null,"scan_result"?: Database["public"]['Enums']["ticket_scan_result"],"scanned_at"?: string,"scanned_by_staff_id"?: string,"tenant_id"?: string,"ticket_id"?: string
+                    "gate_id"?: string,"id"?: string,"match_id"?: string,"override_reason"?: string | null,"scan_result"?: Database["public"]['Enums']["ticket_scan_result"],"scanned_at"?: string,"scanned_by_staff_id"?: string,"tenant_id"?: string,"ticket_id"?: string
                   }
                   Relationships: [
                     {
@@ -638,23 +638,31 @@ isOneToOne: false
 "is_tenant_staff":
 { Args: { "p_tenant_id": string }; Returns: boolean
                            },
+"list_gate_assignable_staff":
+{ Args: { "p_tenant_id": string }; Returns: {
+              "staff_id": string
+            }[]
+                           },
 "onboard_tenant_atomic":
 { Args: { "p_application_fee_bps"?: number,"p_contact_email"?: string,"p_currency": string,"p_locale": string,"p_name": string,"p_owner_full_name": string,"p_owner_phone": string,"p_owner_profile_id": string,"p_platform_staff_id": string,"p_slug": string,"p_timezone": string }; Returns: {
               "owner_role_id": string,"owner_staff_id": string,"tenant_id": string
             }[]
                            },
 "scan_ticket":
-{ Args: { "p_gate_id"?: string,"p_is_override"?: boolean,"p_match_id": string,"p_override_reason"?: string,"p_tenant_id": string,"p_ticket_id": string }; Returns: {
+{ Args: { "p_gate_id": string,"p_is_override"?: boolean,"p_match_id": string,"p_override_reason"?: string,"p_tenant_id": string,"p_ticket_id": string }; Returns: {
               "log_id": string,"scan_result": Database["public"]['Enums']["ticket_scan_result"],"scanned_at": string
             }[]
                            },
 "scan_ticket_by_token":
-{ Args: { "p_gate_id"?: string,"p_is_override"?: boolean,"p_match_id": string,"p_override_reason"?: string,"p_qr_token": string,"p_tenant_id": string }; Returns: {
+{ Args: { "p_gate_id": string,"p_is_override"?: boolean,"p_match_id": string,"p_override_reason"?: string,"p_qr_token": string,"p_tenant_id": string }; Returns: {
               "log_id": string,"scan_result": Database["public"]['Enums']["ticket_scan_result"],"scanned_at": string
             }[]
                            },
 "set_gate_open_offset":
 { Args: { "p_minutes": number,"p_tenant_id": string }; Returns: number
+                           },
+"staff_can_scan":
+{ Args: { "p_staff_id": string,"p_tenant_id": string }; Returns: boolean
                            }
           }
           Enums: {

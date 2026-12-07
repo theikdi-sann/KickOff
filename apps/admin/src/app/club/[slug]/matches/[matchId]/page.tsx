@@ -54,7 +54,8 @@ export default async function MatchDetailPage({
         .order('code')
     : { data: [] };
 
-  const [{ data: assignments }, { data: staff }, { data: gates }] = await Promise.all([
+  const [{ data: assignments }, { data: staff }, { data: gates }, { data: assignableStaff }] =
+    await Promise.all([
     supabase
       .from('gate_assignments')
       .select('staff_id, gate_id')
@@ -74,10 +75,14 @@ export default async function MatchDetailPage({
           .eq('zones.venue_id', match.venue_id)
           .order('name')
       : Promise.resolve({ data: [] }),
-  ]);
+      supabase.rpc('list_gate_assignable_staff', { p_tenant_id: tenant.id }),
+    ]);
 
   const priceByZone = new Map((prices ?? []).map((p) => [p.zone_id, p.price]));
   const venueName = Array.isArray(match.venue) ? match.venue[0]?.name : match.venue?.name;
+  const assignableStaffIds = new Set(
+    (assignableStaff ?? []).map((row) => row.staff_id),
+  );
 
   const staffOptions = (staff ?? []).map((member) => {
     const profile = Array.isArray(member.profile) ? member.profile[0] : member.profile;
@@ -86,6 +91,7 @@ export default async function MatchDetailPage({
       id: member.id,
       name,
       email: profile?.email ?? '',
+      canScan: assignableStaffIds.has(member.id),
     };
   });
 
