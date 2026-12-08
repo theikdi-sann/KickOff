@@ -1,39 +1,45 @@
-import { Bell, CalendarDays, MapPin, Ticket as TicketIcon } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
+import { Bell, CalendarDays, ChevronRight, MapPin, Ticket as TicketIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { clubGreeting } from '@kickoff/shared';
+import {
+  clubGreeting,
+  formatMatchDate,
+  formatMatchTime,
+  formatMoney,
+} from '@kickoff/shared';
 import {
   AppText,
   Card,
+  Crest,
   EmptyState,
-  LiveTag,
+  ErrorState,
   PageScroll,
+  Pill,
+  PrimaryButton,
   Screen,
   SectionHeading,
   Skeleton,
 } from '@/components/ui';
+import { useClub, useTenantDisplay } from '@/lib/display';
 import { useTranslator } from '@/lib/i18n';
 import { useProfile } from '@/lib/queries/profile';
-import { useTenantDisplay } from '@/lib/display';
+import { useMatchCatalog, type MatchCatalogRow } from '@/lib/queries/sales';
 import { colors, radii, shadow } from '@/lib/theme';
 
-/**
- * Home shell.
- *
- * Reboot state: fixture, news, seat and pass data came from query modules
- * deleted with the old schema — those sections return as the data layer is
- * rebuilt against `supabase/migrations/0001_init.sql`. The shell keeps the
- * layout, greeting and navigation so screens land back into it.
- */
 export default function HomeScreen() {
   const t = useTranslator();
   const router = useRouter();
   const profileQuery = useProfile();
   const display = useTenantDisplay();
+  const club = useClub();
+  const tenantId = club.data?.id;
+  const catalog = useMatchCatalog(tenantId);
 
   const profile = profileQuery.data;
   const firstName = (profile?.fullName ?? 'there').split(' ')[0];
-  const loading = profileQuery.isLoading;
+  const matches = catalog.data ?? [];
+  const next = matches.find((match) => match.is_on_sale) ?? matches[0];
+  const seatsOnSale = matches.reduce((sum, match) => sum + match.seats_available, 0);
 
   return (
     <Screen>
@@ -47,11 +53,12 @@ export default function HomeScreen() {
             </View>
             <View>
               <AppText variant="h3" style={styles.brand}>{t('KICKOFF')}</AppText>
-              <AppText variant="caption" color={colors.muted} style={styles.brandSub}>{t('MEMBER APP')}</AppText>
+              <AppText variant="caption" color={colors.muted} style={styles.brandSub}>
+                {club.data?.name?.toUpperCase() ?? t('MEMBER APP')}
+              </AppText>
             </View>
           </View>
           <View style={styles.headerRight}>
-            <LiveTag />
             <Pressable style={styles.iconButton} onPress={() => router.push('/profile')}>
               <Bell size={18} color={colors.text} />
             </Pressable>
@@ -67,13 +74,30 @@ export default function HomeScreen() {
           <AppText variant="body" color={colors.muted}>
             {clubGreeting(new Date(), display.timezone, display.locale)}, {firstName}.
           </AppText>
-          <AppText variant="h2" style={styles.greetingTitle}>{t('Are you ready for match day?')}</AppText>
+          <AppText variant="h2" style={styles.greetingTitle}>
+            {t('Are you ready for match day?')}
+          </AppText>
         </View>
 
-        {loading ? (
+        {catalog.isLoading ? (
           <View style={styles.heroWrap}>
-            <Skeleton height={330} radius={22} />
+            <Skeleton height={300} radius={radii.xl} />
           </View>
+        ) : catalog.isError ? (
+          <Card style={styles.heroWrap}>
+            <ErrorState
+              title={t('Fixtures could not load')}
+              description={catalog.error instanceof Error ? catalog.error.message : undefined}
+              onRetry={() => void catalog.refetch()}
+            />
+          </Card>
+        ) : next ? (
+          <NextMatchCard
+            match={next}
+            locale={display.locale}
+            timezone={display.timezone}
+            onPress={() => router.push({ pathname: '/match/[id]', params: { id: next.match_id } })}
+          />
         ) : (
           <Card style={styles.heroWrap}>
             <EmptyState
@@ -90,12 +114,12 @@ export default function HomeScreen() {
             icon={<TicketIcon size={15} color={colors.primary} />}
           />
           <Stat
-            value="—"
+            value={String(matches.length)}
             label={t('Home fixtures')}
             icon={<CalendarDays size={15} color={colors.primary} />}
           />
           <Stat
-            value="—"
+            value={String(seatsOnSale)}
             label={t('Seats on sale')}
             icon={<MapPin size={15} color={colors.primary} />}
           />
@@ -103,30 +127,155 @@ export default function HomeScreen() {
 
         <View style={styles.section}>
           <SectionHeading title={t('Upcoming fixtures')} />
-          <Card style={styles.listCard}>
-            <EmptyState title={t('No upcoming fixtures')} description={t('Check back soon for the next match.')} />
-          </Card>
-        </View>
-
-        <View style={styles.section}>
-          <SectionHeading title={t('Latest news')} />
-          <Card style={styles.listCard}>
-            <EmptyState title={t('No news yet')} description={t('Club updates will land here.')} />
-          </Card>
-        </View>
-
-        <View style={styles.section}>
-          <SectionHeading title={t('Recent results')} />
-          <Card style={styles.listCard}>
-            <EmptyState title={t('No results yet')} description={t('Completed matches will be listed here.')} />
-          </Card>
+          {catalog.isLoading ? (
+            <Card style={styles.listCard}>
+              <Skeleton height={64} />
+              <Skeleton height={64} style={{ marginTop: 10 }} />
+            </Card>
+          ) : matches.length === 0 ? (
+            <Card style={styles.listCard}>
+              <EmptyState
+                title={t('No upcoming fixtures')}
+                description={t('Check back soon for the next match.')}
+              />
+            </Card>
+          ) : (
+            <Card style={styles.listCard}>
+              {matches.map((match, index) => (
+                <FixtureRow
+                  key={match.match_id}
+                  match={match}
+                  locale={display.locale}
+                  timezone={display.timezone}
+                  last={index === matches.length - 1}
+                  onPress={() =>
+                    router.push({ pathname: '/match/[id]', params: { id: match.match_id } })
+                  }
+                />
+              ))}
+            </Card>
+          )}
         </View>
 
         <View style={styles.footerNote}>
-          <AppText variant="caption" color={colors.muted} style={styles.footerText}>{t('KICKOFF · SECURE TICKETS, LIVE GATE VALIDATION')}</AppText>
+          <AppText variant="caption" color={colors.muted} style={styles.footerText}>
+            {t('KICKOFF · SECURE TICKETS, LIVE GATE VALIDATION')}
+          </AppText>
         </View>
       </PageScroll>
     </Screen>
+  );
+}
+
+function NextMatchCard({
+  match,
+  locale,
+  timezone,
+  onPress,
+}: {
+  match: MatchCatalogRow;
+  locale: string;
+  timezone: string;
+  onPress: () => void;
+}) {
+  const t = useTranslator();
+  const price = formatMoney(match.min_price, match.currency, locale);
+
+  return (
+    <Card dark style={styles.heroWrap}>
+      <View style={styles.heroTop}>
+        <Pill
+          label={match.is_on_sale ? t('ON SALE') : t('COMING SOON')}
+          tone={match.is_on_sale ? 'green' : 'muted'}
+        />
+        <AppText variant="caption" color={colors.nightMuted}>
+          {match.competition} · {match.season}
+        </AppText>
+      </View>
+
+      <View style={styles.heroMatchRow}>
+        <Crest short={match.opponent_short} size={58} />
+        <View style={styles.heroOpponent}>
+          <AppText variant="caption" color={colors.nightMuted}>
+            {t('NEXT HOME FIXTURE')}
+          </AppText>
+          <AppText variant="h2" color="#FFFFFF" numberOfLines={1}>
+            {match.opponent}
+          </AppText>
+          <AppText variant="small" color={colors.nightMuted}>
+            {formatMatchDate(match.kick_off_at, { locale, timezone })} ·{' '}
+            {formatMatchTime(match.kick_off_at, { locale, timezone })}
+          </AppText>
+        </View>
+      </View>
+
+      <View style={styles.heroMetaRow}>
+        <View style={styles.heroMeta}>
+          <MapPin size={14} color={colors.nightMuted} />
+          <AppText variant="small" color={colors.nightMuted} numberOfLines={1}>
+            {match.venue_name}
+          </AppText>
+        </View>
+        <AppText variant="small" color="#FFFFFF">
+          {t('From')} {price}
+        </AppText>
+      </View>
+
+      <PrimaryButton
+        label={
+          match.is_on_sale
+            ? `${t('Get tickets')} · ${match.seats_available} ${t('left')}`
+            : t('View fixture')
+        }
+        tone="gold"
+        onPress={onPress}
+        style={styles.heroButton}
+      />
+    </Card>
+  );
+}
+
+function FixtureRow({
+  match,
+  locale,
+  timezone,
+  last,
+  onPress,
+}: {
+  match: MatchCatalogRow;
+  locale: string;
+  timezone: string;
+  last: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.fixtureRow,
+        !last && styles.fixtureDivider,
+        pressed && { opacity: 0.7 },
+      ]}>
+      <Crest short={match.opponent_short} size={38} />
+      <View style={styles.fixtureInfo}>
+        <AppText variant="body" numberOfLines={1}>
+          {match.opponent}
+        </AppText>
+        <AppText variant="caption" color={colors.muted}>
+          {formatMatchDate(match.kick_off_at, { locale, timezone })} ·{' '}
+          {formatMatchTime(match.kick_off_at, { locale, timezone })}
+        </AppText>
+      </View>
+      <View style={styles.fixtureRight}>
+        <AppText variant="small">
+          {formatMoney(match.min_price, match.currency, locale)}
+        </AppText>
+        <AppText variant="caption" color={colors.muted}>
+          {match.seats_available} {match.is_on_sale ? 'left' : 'seats'}
+        </AppText>
+      </View>
+      <ChevronRight size={18} color={colors.muted} />
+    </Pressable>
   );
 }
 
@@ -188,6 +337,23 @@ const styles = StyleSheet.create({
   greeting: { paddingHorizontal: 20, marginTop: 22, gap: 3 },
   greetingTitle: { fontSize: 28 },
   heroWrap: { marginHorizontal: 20, marginTop: 16, borderRadius: radii.xl, ...shadow },
+  heroTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  heroMatchRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  heroOpponent: { flex: 1, gap: 2 },
+  heroMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 16,
+    gap: 12,
+  },
+  heroMeta: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
+  heroButton: { marginTop: 18 },
   statsRow: { flexDirection: 'row', gap: 8, marginHorizontal: 20, marginTop: 14 },
   stat: {
     flex: 1,
@@ -198,8 +364,8 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.line,
+    paddingVertical: 12,
     paddingHorizontal: 10,
-    paddingVertical: 11,
   },
   statIcon: {
     width: 28,
@@ -210,9 +376,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   statValue: { fontSize: 18, lineHeight: 20 },
-  statLabel: { fontSize: 7, letterSpacing: 0.5 },
-  section: { marginTop: 28, paddingLeft: 20 },
-  listCard: { marginRight: 20, paddingHorizontal: 14, paddingVertical: 14 },
-  footerNote: { paddingHorizontal: 20, marginTop: 26 },
-  footerText: { fontSize: 8, letterSpacing: 0.7, textAlign: 'center' },
+  statLabel: { fontSize: 8, letterSpacing: 0.5 },
+  section: { marginHorizontal: 20, marginTop: 26 },
+  listCard: { marginTop: 12, paddingVertical: 4, paddingHorizontal: 0 },
+  fixtureRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  fixtureDivider: { borderBottomWidth: 1, borderBottomColor: colors.line },
+  fixtureInfo: { flex: 1, gap: 2 },
+  fixtureRight: { alignItems: 'flex-end', gap: 2 },
+  footerNote: { marginTop: 28, paddingHorizontal: 20 },
+  footerText: { fontSize: 9, letterSpacing: 1.2, textAlign: 'center' },
 });
