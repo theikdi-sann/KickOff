@@ -241,14 +241,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "created_at": string,"currency": string,"expires_at": string,"fan_id": string,"id": string,"order_number": string,"paid_at": string | null,"platform_fee": number,"status": Database["public"]['Enums']["order_status"],"stripe_payment_intent_id": string | null,"subtotal": number,"tenant_id": string,"total": number,"updated_at": string
+                    "created_at": string,"currency": string,"expires_at": string,"fan_id": string,"id": string,"idempotency_key": string | null,"order_number": string,"paid_at": string | null,"platform_fee": number,"status": Database["public"]['Enums']["order_status"],"stripe_payment_intent_id": string | null,"subtotal": number,"tenant_id": string,"total": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"currency": string,"expires_at": string,"fan_id": string,"id"?: string,"order_number": string,"paid_at"?: string | null,"platform_fee"?: number,"status"?: Database["public"]['Enums']["order_status"],"stripe_payment_intent_id"?: string | null,"subtotal": number,"tenant_id": string,"total": number,"updated_at"?: string
+                    "created_at"?: string,"currency": string,"expires_at": string,"fan_id": string,"id"?: string,"idempotency_key"?: string | null,"order_number": string,"paid_at"?: string | null,"platform_fee"?: number,"status"?: Database["public"]['Enums']["order_status"],"stripe_payment_intent_id"?: string | null,"subtotal": number,"tenant_id": string,"total": number,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"currency"?: string,"expires_at"?: string,"fan_id"?: string,"id"?: string,"order_number"?: string,"paid_at"?: string | null,"platform_fee"?: number,"status"?: Database["public"]['Enums']["order_status"],"stripe_payment_intent_id"?: string | null,"subtotal"?: number,"tenant_id"?: string,"total"?: number,"updated_at"?: string
+                    "created_at"?: string,"currency"?: string,"expires_at"?: string,"fan_id"?: string,"id"?: string,"idempotency_key"?: string | null,"order_number"?: string,"paid_at"?: string | null,"platform_fee"?: number,"status"?: Database["public"]['Enums']["order_status"],"stripe_payment_intent_id"?: string | null,"subtotal"?: number,"tenant_id"?: string,"total"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -443,14 +443,14 @@ isOneToOne: false
                   ]
                 },"tenants": {
                   Row: {
-                    "application_fee_bps": number,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"currency": string,"erased_at": string | null,"gate_open_offset_minutes": number,"id": string,"locale": string,"logo_url": string | null,"name": string,"offboarded_at": string | null,"onboarded_at": string | null,"primary_color": string | null,"slug": string,"status": Database["public"]['Enums']["tenant_status"],"stripe_account_id": string | null,"support_email": string | null,"timezone": string,"updated_at": string,"website_url": string | null
+                    "application_fee_bps": number,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"currency": string,"erased_at": string | null,"gate_open_offset_minutes": number,"hold_ttl_minutes": number,"id": string,"locale": string,"logo_url": string | null,"name": string,"offboarded_at": string | null,"onboarded_at": string | null,"primary_color": string | null,"slug": string,"status": Database["public"]['Enums']["tenant_status"],"stripe_account_id": string | null,"support_email": string | null,"timezone": string,"updated_at": string,"website_url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "application_fee_bps"?: number,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency": string,"erased_at"?: string | null,"gate_open_offset_minutes"?: number,"id"?: string,"locale": string,"logo_url"?: string | null,"name": string,"offboarded_at"?: string | null,"onboarded_at"?: string | null,"primary_color"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["tenant_status"],"stripe_account_id"?: string | null,"support_email"?: string | null,"timezone": string,"updated_at"?: string,"website_url"?: string | null
+                    "application_fee_bps"?: number,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency": string,"erased_at"?: string | null,"gate_open_offset_minutes"?: number,"hold_ttl_minutes"?: number,"id"?: string,"locale": string,"logo_url"?: string | null,"name": string,"offboarded_at"?: string | null,"onboarded_at"?: string | null,"primary_color"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["tenant_status"],"stripe_account_id"?: string | null,"support_email"?: string | null,"timezone": string,"updated_at"?: string,"website_url"?: string | null
                   }
                   Update: {
-                    "application_fee_bps"?: number,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency"?: string,"erased_at"?: string | null,"gate_open_offset_minutes"?: number,"id"?: string,"locale"?: string,"logo_url"?: string | null,"name"?: string,"offboarded_at"?: string | null,"onboarded_at"?: string | null,"primary_color"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["tenant_status"],"stripe_account_id"?: string | null,"support_email"?: string | null,"timezone"?: string,"updated_at"?: string,"website_url"?: string | null
+                    "application_fee_bps"?: number,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency"?: string,"erased_at"?: string | null,"gate_open_offset_minutes"?: number,"hold_ttl_minutes"?: number,"id"?: string,"locale"?: string,"logo_url"?: string | null,"name"?: string,"offboarded_at"?: string | null,"onboarded_at"?: string | null,"primary_color"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["tenant_status"],"stripe_account_id"?: string | null,"support_email"?: string | null,"timezone"?: string,"updated_at"?: string,"website_url"?: string | null
                   }
                   Relationships: [
                     
@@ -624,12 +624,46 @@ isOneToOne: false
             "add_club_staff_atomic":
 { Args: { "p_full_name": string,"p_granted_by_staff_id": string,"p_phone": string,"p_profile_id": string,"p_role_ids": (string)[],"p_tenant_id": string }; Returns: string
                            },
+"attach_payment_intent":
+{ Args: { "p_order_id": string,"p_payment_intent_id": string }; Returns: {
+              "order_id": string,"order_status": Database["public"]['Enums']["order_status"],"stripe_payment_intent_id": string
+            }[]
+                           },
+"cancel_my_order":
+{ Args: { "p_order_id": string }; Returns: boolean
+                           },
+"confirm_order_paid":
+{ Args: { "p_order_id": string,"p_payment_intent_id"?: string,"p_tenant_id": string }; Returns: {
+              "order_id": string,"order_status": Database["public"]['Enums']["order_status"],"ticket_count": number
+            }[]
+                           },
+"create_order":
+{ Args: { "p_idempotency_key"?: string,"p_match_id": string,"p_seat_ids": (string)[],"p_tenant_id": string }; Returns: {
+              "currency": string,"expires_at": string,"order_id": string,"order_number": string,"order_status": Database["public"]['Enums']["order_status"],"platform_fee": number,"seat_labels": (string)[],"subtotal": number,"ticket_ids": (string)[],"total": number
+            }[]
+                           },
 "ensure_my_fan":
 { Args: { "p_tenant_id": string }; Returns: string
                            },
 "ensure_my_fan_by_slug":
 { Args: { "p_slug": string }; Returns: {
               "fan_id": string,"tenant_id": string
+            }[]
+                           },
+"expire_stale_orders":
+{ Args: { "p_match_id"?: string,"p_tenant_id": string }; Returns: number
+                           },
+"fan_match_catalog":
+{ Args: { "p_tenant_id": string }; Returns: {
+              "competition": string,"currency": string,"gates_open_at": string,"is_on_sale": boolean,"kick_off_at": string,"match_id": string,"max_price": number,"min_price": number,"opponent": string,"opponent_logo_url": string,"opponent_short": string,"sales_close_at": string,"sales_open_at": string,"season": string,"seats_available": number,"seats_total": number,"server_time": string,"venue_city": string,"venue_id": string,"venue_name": string
+            }[]
+                           },
+"fan_match_sales":
+{ Args: { "p_match_id": string,"p_tenant_id": string }; Returns: Json
+                           },
+"fan_order_for_payment":
+{ Args: { "p_order_id": string }; Returns: {
+              "currency": string,"expires_at": string,"fan_id": string,"order_id": string,"order_number": string,"status": Database["public"]['Enums']["order_status"],"stripe_payment_intent_id": string,"subtotal": number,"tenant_id": string,"total": number
             }[]
                            },
 "fan_owns_active":
