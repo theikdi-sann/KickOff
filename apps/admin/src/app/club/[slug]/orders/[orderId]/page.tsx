@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { RefundOrderForm } from './refund-order-form';
 
 const statusStyles: Record<string, string> = {
   PENDING: 'bg-amber-100 text-amber-800',
@@ -9,6 +10,9 @@ const statusStyles: Record<string, string> = {
   CANCELLED: 'bg-neutral-200 text-neutral-700',
   REFUNDED: 'bg-blue-100 text-blue-800',
   PARTIALLY_REFUNDED: 'bg-blue-100 text-blue-800',
+  SUCCEEDED: 'bg-green-100 text-green-800',
+  FAILED: 'bg-red-100 text-red-800',
+  CANCELED: 'bg-neutral-200 text-neutral-700',
   HELD: 'bg-amber-100 text-amber-800',
   VALID: 'bg-green-100 text-green-800',
   CHECKED_IN: 'bg-blue-100 text-blue-800',
@@ -67,6 +71,15 @@ export default async function OrderDetailPage({
     .maybeSingle();
 
   if (!order) notFound();
+
+  const canRefund = Array.isArray(capabilities) && capabilities.includes('REFUND_ORDERS');
+
+  const { data: refunds } = await supabase
+    .from('order_refunds')
+    .select('id,stripe_refund_id,amount,currency,status,reason,created_at')
+    .eq('tenant_id', tenant.id)
+    .eq('order_id', order.id)
+    .order('created_at', { ascending: false });
 
   const fan = first(order.fan);
   const profile = fan ? first(fan.profile) : null;
@@ -183,6 +196,58 @@ export default async function OrderDetailPage({
           </table>
         </div>
       </section>
+
+      {(refunds?.length ?? 0) > 0 ? (
+        <section className="space-y-3">
+          <h2 className="text-lg font-medium">Refunds</h2>
+          <div className="overflow-x-auto rounded border">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b bg-neutral-50">
+                <tr>
+                  <th className="px-4 py-2 font-medium">Refund</th>
+                  <th className="px-4 py-2 font-medium">Amount</th>
+                  <th className="px-4 py-2 font-medium">Status</th>
+                  <th className="px-4 py-2 font-medium">Reason</th>
+                  <th className="px-4 py-2 font-medium">Created</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {(refunds ?? []).map((refund) => (
+                  <tr key={refund.id}>
+                    <td className="px-4 py-2 font-mono text-xs">{refund.stripe_refund_id}</td>
+                    <td className="px-4 py-2 text-neutral-600">
+                      {formatMoney(refund.amount, refund.currency)}
+                    </td>
+                    <td className="px-4 py-2">
+                      <span
+                        className={`rounded px-2 py-0.5 text-xs font-medium ${
+                          statusStyles[refund.status] ?? 'bg-neutral-100 text-neutral-700'
+                        }`}
+                      >
+                        {refund.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2 text-xs text-neutral-600">
+                      {refund.reason ?? '—'}
+                    </td>
+                    <td className="px-4 py-2 text-xs text-neutral-600">
+                      {new Date(refund.created_at).toLocaleString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
+
+      {canRefund && order.status === 'PAID' ? (
+        <RefundOrderForm
+          orderId={order.id}
+          orderNumber={order.order_number}
+          amountLabel={formatMoney(order.total, order.currency)}
+        />
+      ) : null}
     </main>
   );
 }

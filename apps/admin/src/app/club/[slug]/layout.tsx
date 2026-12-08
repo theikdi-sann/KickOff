@@ -51,6 +51,7 @@ export default async function ClubLayout({
       : []),
     ...(has('MANAGE_MATCHES') ? [{ href: `${base}/matches`, label: 'Matches' }] : []),
     ...(has('VIEW_ORDERS') ? [{ href: `${base}/orders`, label: 'Orders' }] : []),
+    ...(has('MANAGE_PAYMENTS') ? [{ href: `${base}/payments`, label: 'Payments' }] : []),
     ...(has('SCAN_TICKETS', 'OVERRIDE_CHECKIN')
       ? [{ href: `${base}/checkin`, label: 'Gate Check-In' }]
       : []),
