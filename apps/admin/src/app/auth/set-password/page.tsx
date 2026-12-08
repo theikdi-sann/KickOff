@@ -22,6 +22,7 @@ export default function SetPasswordPage() {
   const errorDescription = params.get('error_description');
 
   if (errorDescription) {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time URL error hydration
     setError(errorDescription);
     return;
   }

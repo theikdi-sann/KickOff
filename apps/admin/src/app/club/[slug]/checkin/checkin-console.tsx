@@ -80,6 +80,7 @@ export function CheckinConsole({
 
   useEffect(() => {
     if (!availableGates.some((gate) => gate.id === gateId)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- keep the select in sync with the match's gates
       setGateId(availableGates[0]?.id ?? '');
     }
   }, [availableGates, gateId]);

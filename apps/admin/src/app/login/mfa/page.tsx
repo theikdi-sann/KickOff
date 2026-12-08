@@ -3,8 +3,6 @@
 import { KeyRound, Loader2, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Logo } from "@/components/logo";
-import { Badge } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 
 export default function MfaChallengePage() {
@@ -84,8 +82,10 @@ export default function MfaChallengePage() {
     <div className="grid min-h-screen place-items-center bg-app px-6 py-10">
       <div className="w-full max-w-md">
         <div className="mb-8 flex items-center justify-between">
-          <Logo />
-          <Badge tone="gold">Staff access</Badge>
+          <span className="text-sm font-semibold tracking-[0.2em]">KICKOFF</span>
+          <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+            Staff access
+          </span>
         </div>
 
         <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">

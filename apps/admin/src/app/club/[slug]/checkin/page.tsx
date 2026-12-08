@@ -41,6 +41,7 @@ export default async function ClubCheckinPage({
     .eq('profile_id', user?.id ?? '')
     .maybeSingle();
 
+  // eslint-disable-next-line react-hooks/purity -- a server component computes "last 6 hours" per request
   const since = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
 
   const [{ data: matches }, { data: gates }, { data: assignments }, { data: recentScans }] =
