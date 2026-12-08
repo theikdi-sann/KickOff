@@ -75,6 +75,27 @@ Deno.serve(async (req) => {
     );
   }
 
+  const admin = createAdminClient();
+  const { data: tenant, error: tenantError } = await admin
+    .from('tenants')
+    .select('id,name,currency,stripe_account_id,stripe_charges_enabled,application_fee_bps')
+    .eq('id', order.tenant_id)
+    .maybeSingle();
+
+  if (tenantError) {
+    log.error('create-payment-intent: tenant lookup failed', tenantError);
+    return errorResponse('Failed to load club payment settings', 500);
+  }
+
+  if (!tenant?.stripe_account_id) {
+    return errorResponse('This club has not connected Stripe yet', 409);
+  }
+
+  if (!tenant.stripe_charges_enabled) {
+    return errorResponse('This club cannot accept payments yet', 409);
+  }
+
+  const stripeAccountId = String(tenant.stripe_account_id);
   const amount = Math.round(Number(order.total) * 100);
   if (!Number.isFinite(amount) || amount <= 0) {
     log.error('create-payment-intent: invalid order total', {
@@ -84,6 +105,13 @@ Deno.serve(async (req) => {
     return errorResponse('Order total is invalid', 422);
   }
 
+  const feeBps = Number(tenant.application_fee_bps ?? 0);
+  const rawFee = Number.isFinite(feeBps)
+    ? Math.round((amount * Math.min(Math.max(feeBps, 0), 10_000)) / 10_000)
+    : 0;
+  // Stripe requires the application fee to be strictly less than the charge.
+  const applicationFee = Math.min(rawFee, Math.max(amount - 1, 0));
+
   const currency = String(order.currency).toLowerCase();
   const metadata = {
     tenant_id: String(order.tenant_id),
@@ -91,6 +119,7 @@ Deno.serve(async (req) => {
     order_number: String(order.order_number),
     fan_id: String(order.fan_id),
   };
+  const requestOptions = { stripeAccount: stripeAccountId };
 
   try {
     let intent: Awaited<ReturnType<typeof stripe.paymentIntents.retrieve>> | null = null;
@@ -98,7 +127,11 @@ Deno.serve(async (req) => {
 
     if (order.stripe_payment_intent_id) {
       try {
-        intent = await stripe.paymentIntents.retrieve(String(order.stripe_payment_intent_id));
+        intent = await stripe.paymentIntents.retrieve(
+          String(order.stripe_payment_intent_id),
+          {},
+          requestOptions,
+        );
       } catch (retrieveError) {
         log.warn('create-payment-intent: stored intent could not be retrieved', {
           orderId: order.order_id,
@@ -124,11 +157,13 @@ Deno.serve(async (req) => {
           amount,
           currency,
           automatic_payment_methods: { enabled: true, allow_redirects: 'never' },
+          ...(applicationFee > 0 ? { application_fee_amount: applicationFee } : {}),
           metadata,
           description: `KickOff ${order.order_number}`,
           receipt_email: user.email ?? undefined,
         },
         {
+          stripeAccount: stripeAccountId,
           idempotencyKey: recreated
             ? `order:${order.order_id}:recreate`
             : `order:${order.order_id}`,
@@ -145,7 +180,6 @@ Deno.serve(async (req) => {
     }
 
     if (String(order.stripe_payment_intent_id ?? '') !== intent.id) {
-      const admin = createAdminClient();
       const { error: attachError } = await admin.rpc('attach_payment_intent', {
         p_order_id: order.order_id,
         p_payment_intent_id: intent.id,
@@ -160,8 +194,10 @@ Deno.serve(async (req) => {
     return jsonResponse({
       paymentIntentId: intent.id,
       clientSecret: intent.client_secret,
+      stripeAccountId,
       amount,
       currency,
+      applicationFee,
       orderNumber: order.order_number,
       expiresAt: order.expires_at,
     });
