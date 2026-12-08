@@ -92,7 +92,19 @@ export default async function ClubPaymentsPage({
       </section>
 
       <section className="space-y-3 rounded border p-5">
-        <h2 className="text-lg font-medium">Stripe account</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-medium">Stripe account</h2>
+          {connected ? (
+            <a
+              href="https://dashboard.stripe.com/"
+              target="_blank"
+              rel="noreferrer"
+              className="text-sm font-medium underline"
+            >
+              Open Stripe dashboard ↗
+            </a>
+          ) : null}
+        </div>
         {connected ? (
           <dl className="grid gap-2 text-sm sm:grid-cols-2">
             <div>
