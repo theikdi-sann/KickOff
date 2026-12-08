@@ -1,13 +1,64 @@
-import { PLATFORM_DISPLAY, type ClubDisplay } from '@kickoff/shared';
+import { useQuery } from '@tanstack/react-query';
+import { PLATFORM_DISPLAY, displayFromTenant, type ClubDisplay } from '@kickoff/shared';
+import { supabase } from './supabase';
+
+/** The white-label club this build serves (see `app.config.ts` / `.env`). */
+export const CLUB_SLUG = process.env.EXPO_PUBLIC_CLUB_SLUG;
+
+export interface ClubRow {
+  id: string;
+  slug: string;
+  name: string;
+  currency: string;
+  locale: string;
+  timezone: string;
+  logo_url: string | null;
+  primary_color: string | null;
+}
+
+/**
+ * The active club's public branding row (`public_tenants`).
+ *
+ * The mobile session has no tenant claim, so the build's slug is the only
+ * selector. The view is `anon, authenticated`-readable and already filters to
+ * `status = 'ACTIVE'`; a missing/blank slug leaves the app on the platform
+ * default rather than guessing a club.
+ */
+export function useClub() {
+  return useQuery({
+    queryKey: ['club', CLUB_SLUG],
+    enabled: Boolean(CLUB_SLUG),
+    staleTime: 10 * 60_000,
+    queryFn: async (): Promise<ClubRow> => {
+      if (!CLUB_SLUG) throw new Error('EXPO_PUBLIC_CLUB_SLUG is not set');
+
+      const { data, error } = await supabase
+        .from('public_tenants')
+        .select('id,slug,name,currency,locale,timezone,logo_url,primary_color')
+        .eq('slug', CLUB_SLUG)
+        .maybeSingle();
+
+      if (error) throw new Error(error.message);
+      if (!data) throw new Error(`Club "${CLUB_SLUG}" is not active`);
+      return data;
+    },
+  });
+}
 
 /**
  * The club's display config (locale / time zone / currency).
  *
- * Shell state: the `tenants` branding row is not read yet — the query layer
- * is being rebuilt against `supabase/migrations/0001_init.sql`. Until then
- * every screen renders with the platform default (a *default*, not the
- * truth), so swapping this hook's body for a real query is a one-file change.
+ * While the club row loads — or if the build has no slug / the read fails —
+ * the platform default is used. It is a *default*, not the truth: formatters
+ * must keep working before the first paint.
  */
 export function useTenantDisplay(): ClubDisplay {
-  return PLATFORM_DISPLAY;
+  const { data } = useClub();
+  if (!data) return PLATFORM_DISPLAY;
+
+  try {
+    return displayFromTenant(data);
+  } catch {
+    return PLATFORM_DISPLAY;
+  }
 }
