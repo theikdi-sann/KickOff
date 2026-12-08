@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { CheckCircle2, Clock3, Ticket as TicketIcon, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { formatMoney } from '@kickoff/shared';
 import {
   AppText,
@@ -18,6 +18,7 @@ import {
 } from '@/components/ui';
 import { useTenantDisplay } from '@/lib/display';
 import { useTranslator } from '@/lib/i18n';
+import { usePayOrder } from '@/lib/payments';
 import { useCancelMyOrder, useMyOrder, type MyOrder } from '@/lib/queries/sales';
 import { colors, radii, shadow } from '@/lib/theme';
 
@@ -28,9 +29,33 @@ export default function CheckoutScreen() {
   const display = useTenantDisplay();
   const order = useMyOrder(orderId);
   const cancelOrder = useCancelMyOrder();
+  const payOrder = usePayOrder();
+
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
 
   const data = order.data;
   const isPending = data?.status === 'PENDING';
+  const isWeb = Platform.OS === 'web';
+  const stripeConfigured = Boolean(process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY);
+
+  const payNow = () => {
+    if (!data) return;
+    setPaymentError(null);
+    payOrder.mutate(data.id, {
+      onSuccess: (result) => {
+        if (result.status === 'succeeded') {
+          setConfirming(true);
+          void order.refetch();
+        }
+      },
+      onError: (error) => {
+        setPaymentError(
+          error instanceof Error ? error.message : t('Could not start the payment.'),
+        );
+      },
+    });
+  };
 
   const goHome = () => router.replace('/');
   const goBack = () => {
@@ -156,18 +181,36 @@ export default function CheckoutScreen() {
           {isPending ? (
             <View style={styles.actions}>
               <PrimaryButton
-                label={t('Complete payment')}
-                onPress={() => undefined}
-                disabled
+                label={
+                  confirming
+                    ? t('Confirming payment…')
+                    : `${t('Pay')} ${formatMoney(data.total, data.currency, display.locale)}`
+                }
+                onPress={payNow}
+                loading={payOrder.isPending || confirming}
+                disabled={isWeb || !stripeConfigured || confirming}
               />
               <AppText variant="caption" color={colors.muted} style={styles.deferredNote}>
-                {t('Card payment is enabled in the device build. Your seats are held until the timer runs out.')}
+                {confirming
+                  ? t('Payment received — confirming with the club. This usually takes a few seconds.')
+                  : isWeb
+                    ? t('Card payment is available in the KickOff mobile app. Your seats stay held until the timer runs out.')
+                    : !stripeConfigured
+                      ? t('Payment is not configured for this build.')
+                      : t('Secure payment by Stripe. Your seats stay held until the timer runs out.')}
               </AppText>
-              <GhostButton
-                label={cancelOrder.isPending ? t('Cancelling…') : t('Cancel hold')}
-                onPress={cancel}
-                icon={<X size={16} color={colors.muted} />}
-              />
+              {paymentError ? (
+                <AppText variant="small" color={colors.status.red.fg} style={styles.errorText}>
+                  {paymentError}
+                </AppText>
+              ) : null}
+              {!payOrder.isPending && !confirming ? (
+                <GhostButton
+                  label={cancelOrder.isPending ? t('Cancelling…') : t('Cancel hold')}
+                  onPress={cancel}
+                  icon={<X size={16} color={colors.muted} />}
+                />
+              ) : null}
               {cancelOrder.isError ? (
                 <AppText variant="small" color={colors.status.red.fg} style={styles.errorText}>
                   {cancelOrder.error instanceof Error

@@ -10,7 +10,7 @@ interface InvokeOptions {
 }
 
 interface ErrorEnvelope {
-  error?: ApiError;
+  error?: ApiError | string;
 }
 
 /**
@@ -99,6 +99,10 @@ async function toApiError(error: unknown): Promise<ApiClientError> {
       requestId: apiError.requestId,
       status: response.status,
     });
+  }
+
+  if (typeof apiError === 'string' && apiError.trim()) {
+    return new ApiClientError(apiError, { status: response.status });
   }
 
   return new ApiClientError(fallbackMessage, { status: response.status });

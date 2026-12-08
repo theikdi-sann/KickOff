@@ -6,6 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
+import { StripeRoot } from '@/components/StripeRoot';
 import { useTranslator } from '@/lib/i18n';
 import { QueryProvider } from '@/lib/queries/query-provider';
 import { AppProvider, useApp } from '@/lib/store';
@@ -72,12 +73,14 @@ export default function RootLayout() {
   // React Query. An early `return <BrandSplash />` sits outside the provider
   // tree and throws "No QueryClient set" on every cold start.
   return (
-    <QueryProvider>
-      <AppProvider>
-        <StatusBar style="dark" />
-        {fontsLoaded ? <RootNavigator /> : <BrandSplash />}
-      </AppProvider>
-    </QueryProvider>
+    <StripeRoot>
+      <QueryProvider>
+        <AppProvider>
+          <StatusBar style="dark" />
+          {fontsLoaded ? <RootNavigator /> : <BrandSplash />}
+        </AppProvider>
+      </QueryProvider>
+    </StripeRoot>
   );
 }
 
