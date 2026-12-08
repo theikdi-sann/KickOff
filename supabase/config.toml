@@ -442,3 +442,11 @@ enabled = true
 # Machine endpoint: authenticated by x-metrics-token, not a user JWT.
 
 # Scheduled by pg_cron, which has no user JWT; the function checks x-cron-secret.
+
+[functions.create-payment-intent]
+# Fans call this with their session JWT.
+verify_jwt = true
+
+[functions.stripe-webhook]
+# Stripe authenticates with its signing secret; there is no Supabase JWT.
+verify_jwt = false
