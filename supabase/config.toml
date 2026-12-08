@@ -66,12 +66,10 @@ schema_paths = []
 
 [db.seed]
 # If enabled, seeds the database after migrations during a db reset.
-# Disabled during the reboot: the old seed.sql targeted tables that no longer
-# exist. Re-enable with a new seed when demo data is rebuilt.
-enabled = false
+enabled = true
 # Specifies an ordered list of seed files to load during db reset.
 # Supports glob patterns relative to supabase directory: "./seeds/*.sql"
-sql_paths = []
+sql_paths = ["./seed.sql"]
 
 [db.network_restrictions]
 # Enable management of network restrictions.
@@ -445,6 +443,14 @@ enabled = true
 
 [functions.create-payment-intent]
 # Fans call this with their session JWT.
+verify_jwt = true
+
+[functions.connect-onboard]
+# Club owners start/resume Stripe Connect onboarding.
+verify_jwt = true
+
+[functions.refund-order]
+# Club staff with REFUND_ORDERS issue a full refund.
 verify_jwt = true
 
 [functions.stripe-webhook]

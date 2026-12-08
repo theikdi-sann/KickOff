@@ -239,6 +239,32 @@ isOneToOne: false
       referencedColumns: ["tenant_id","id"]
     }
                   ]
+                },"order_refunds": {
+                  Row: {
+                    "amount": number,"created_at": string,"currency": string,"id": string,"order_id": string,"reason": string | null,"requested_by": string | null,"status": Database["public"]['Enums']["refund_status"],"stripe_payment_intent_id": string,"stripe_refund_id": string,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"currency": string,"id"?: string,"order_id": string,"reason"?: string | null,"requested_by"?: string | null,"status"?: Database["public"]['Enums']["refund_status"],"stripe_payment_intent_id": string,"stripe_refund_id": string,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"currency"?: string,"id"?: string,"order_id"?: string,"reason"?: string | null,"requested_by"?: string | null,"status"?: Database["public"]['Enums']["refund_status"],"stripe_payment_intent_id"?: string,"stripe_refund_id"?: string,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_refunds_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_refunds_tenant_id_order_id_fkey"
+      columns: ["tenant_id","order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
                 },"orders": {
                   Row: {
                     "created_at": string,"currency": string,"expires_at": string,"fan_id": string,"id": string,"idempotency_key": string | null,"order_number": string,"paid_at": string | null,"platform_fee": number,"status": Database["public"]['Enums']["order_status"],"stripe_payment_intent_id": string | null,"subtotal": number,"tenant_id": string,"total": number,"updated_at": string
@@ -443,14 +469,14 @@ isOneToOne: false
                   ]
                 },"tenants": {
                   Row: {
-                    "application_fee_bps": number,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"currency": string,"erased_at": string | null,"gate_open_offset_minutes": number,"hold_ttl_minutes": number,"id": string,"locale": string,"logo_url": string | null,"name": string,"offboarded_at": string | null,"onboarded_at": string | null,"primary_color": string | null,"slug": string,"status": Database["public"]['Enums']["tenant_status"],"stripe_account_id": string | null,"support_email": string | null,"timezone": string,"updated_at": string,"website_url": string | null
+                    "application_fee_bps": number,"contact_email": string | null,"contact_phone": string | null,"country": string,"created_at": string,"currency": string,"erased_at": string | null,"gate_open_offset_minutes": number,"hold_ttl_minutes": number,"id": string,"locale": string,"logo_url": string | null,"name": string,"offboarded_at": string | null,"onboarded_at": string | null,"primary_color": string | null,"slug": string,"status": Database["public"]['Enums']["tenant_status"],"stripe_account_id": string | null,"stripe_account_type": string | null,"stripe_charges_enabled": boolean,"stripe_details_submitted": boolean,"stripe_onboarded_at": string | null,"stripe_payouts_enabled": boolean,"support_email": string | null,"timezone": string,"updated_at": string,"website_url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "application_fee_bps"?: number,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency": string,"erased_at"?: string | null,"gate_open_offset_minutes"?: number,"hold_ttl_minutes"?: number,"id"?: string,"locale": string,"logo_url"?: string | null,"name": string,"offboarded_at"?: string | null,"onboarded_at"?: string | null,"primary_color"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["tenant_status"],"stripe_account_id"?: string | null,"support_email"?: string | null,"timezone": string,"updated_at"?: string,"website_url"?: string | null
+                    "application_fee_bps"?: number,"contact_email"?: string | null,"contact_phone"?: string | null,"country"?: string,"created_at"?: string,"currency": string,"erased_at"?: string | null,"gate_open_offset_minutes"?: number,"hold_ttl_minutes"?: number,"id"?: string,"locale": string,"logo_url"?: string | null,"name": string,"offboarded_at"?: string | null,"onboarded_at"?: string | null,"primary_color"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["tenant_status"],"stripe_account_id"?: string | null,"stripe_account_type"?: string | null,"stripe_charges_enabled"?: boolean,"stripe_details_submitted"?: boolean,"stripe_onboarded_at"?: string | null,"stripe_payouts_enabled"?: boolean,"support_email"?: string | null,"timezone": string,"updated_at"?: string,"website_url"?: string | null
                   }
                   Update: {
-                    "application_fee_bps"?: number,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency"?: string,"erased_at"?: string | null,"gate_open_offset_minutes"?: number,"hold_ttl_minutes"?: number,"id"?: string,"locale"?: string,"logo_url"?: string | null,"name"?: string,"offboarded_at"?: string | null,"onboarded_at"?: string | null,"primary_color"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["tenant_status"],"stripe_account_id"?: string | null,"support_email"?: string | null,"timezone"?: string,"updated_at"?: string,"website_url"?: string | null
+                    "application_fee_bps"?: number,"contact_email"?: string | null,"contact_phone"?: string | null,"country"?: string,"created_at"?: string,"currency"?: string,"erased_at"?: string | null,"gate_open_offset_minutes"?: number,"hold_ttl_minutes"?: number,"id"?: string,"locale"?: string,"logo_url"?: string | null,"name"?: string,"offboarded_at"?: string | null,"onboarded_at"?: string | null,"primary_color"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["tenant_status"],"stripe_account_id"?: string | null,"stripe_account_type"?: string | null,"stripe_charges_enabled"?: boolean,"stripe_details_submitted"?: boolean,"stripe_onboarded_at"?: string | null,"stripe_payouts_enabled"?: boolean,"support_email"?: string | null,"timezone"?: string,"updated_at"?: string,"website_url"?: string | null
                   }
                   Relationships: [
                     
@@ -650,6 +676,9 @@ isOneToOne: false
               "fan_id": string,"tenant_id": string
             }[]
                            },
+"expire_all_stale_orders":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "expire_stale_orders":
 { Args: { "p_match_id"?: string,"p_tenant_id": string }; Returns: number
                            },
@@ -693,6 +722,11 @@ isOneToOne: false
               "owner_role_id": string,"owner_staff_id": string,"tenant_id": string
             }[]
                            },
+"record_order_refund":
+{ Args: { "p_amount": number,"p_currency": string,"p_order_id": string,"p_payment_intent_id": string,"p_reason"?: string,"p_status": Database["public"]['Enums']["refund_status"],"p_stripe_refund_id": string,"p_tenant_id": string }; Returns: {
+              "order_status": Database["public"]['Enums']["order_status"],"refunded_total": number,"ticket_count": number
+            }[]
+                           },
 "scan_ticket":
 { Args: { "p_gate_id": string,"p_is_override"?: boolean,"p_match_id": string,"p_override_reason"?: string,"p_tenant_id": string,"p_ticket_id": string }; Returns: {
               "log_id": string,"scan_result": Database["public"]['Enums']["ticket_scan_result"],"scanned_at": string
@@ -716,7 +750,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "audit_result": "SUCCESS"|"FAILURE","building_status": "ACTIVE"|"DEACTIVATED"|"MAINTAINING","capability_code": "MANAGE_STAFF"|"MANAGE_VENUES"|"MANAGE_MATCHES"|"MANAGE_GATES"|"VIEW_ORDERS"|"SCAN_TICKETS"|"OVERRIDE_CHECKIN"|"VIEW_AUDIT_LOGS","employment_status": "PROBATION"|"ACTIVE"|"ON_LEAVE"|"SUSPENDED"|"TERMINATED"|"RESIGNED"|"RETIRED","fan_status": "ACTIVE"|"SUSPENDED"|"DEACTIVATED","match_status": "DRAFT"|"SCHEDULED"|"LIVE"|"FINISHED"|"POSTPONED"|"CANCELLED","order_status": "PENDING"|"PAID"|"EXPIRED"|"CANCELLED"|"REFUNDED"|"PARTIALLY_REFUNDED","seat_type": "STANDARD"|"WHEELCHAIR"|"COMPANION"|"OBSTRUCTED_VIEW"|"VIP","staff_roles_status": "ACTIVE"|"ENDED"|"PLANNED"|"REVOKED","tenant_status": "ACTIVE"|"SUSPENDED"|"DEACTIVATED","ticket_scan_result": "VALID_ENTRY"|"OVERRIDE_ENTRY"|"DUPLICATE"|"WRONG_GATE"|"WRONG_MATCH"|"INVALID_STATUS","ticket_status": "HELD"|"VALID"|"CHECKED_IN"|"EXPIRED"|"CANCELLED"|"REFUNDED","zone_type": "SEATED"|"GENERAL_ADMISSION"
+            "audit_result": "SUCCESS"|"FAILURE","building_status": "ACTIVE"|"DEACTIVATED"|"MAINTAINING","capability_code": "MANAGE_STAFF"|"MANAGE_VENUES"|"MANAGE_MATCHES"|"MANAGE_GATES"|"VIEW_ORDERS"|"SCAN_TICKETS"|"OVERRIDE_CHECKIN"|"VIEW_AUDIT_LOGS"|"MANAGE_PAYMENTS"|"REFUND_ORDERS","employment_status": "PROBATION"|"ACTIVE"|"ON_LEAVE"|"SUSPENDED"|"TERMINATED"|"RESIGNED"|"RETIRED","fan_status": "ACTIVE"|"SUSPENDED"|"DEACTIVATED","match_status": "DRAFT"|"SCHEDULED"|"LIVE"|"FINISHED"|"POSTPONED"|"CANCELLED","order_status": "PENDING"|"PAID"|"EXPIRED"|"CANCELLED"|"REFUNDED"|"PARTIALLY_REFUNDED","refund_status": "PENDING"|"SUCCEEDED"|"FAILED"|"CANCELED","seat_type": "STANDARD"|"WHEELCHAIR"|"COMPANION"|"OBSTRUCTED_VIEW"|"VIP","staff_roles_status": "ACTIVE"|"ENDED"|"PLANNED"|"REVOKED","tenant_status": "ACTIVE"|"SUSPENDED"|"DEACTIVATED","ticket_scan_result": "VALID_ENTRY"|"OVERRIDE_ENTRY"|"DUPLICATE"|"WRONG_GATE"|"WRONG_MATCH"|"INVALID_STATUS","ticket_status": "HELD"|"VALID"|"CHECKED_IN"|"EXPIRED"|"CANCELLED"|"REFUNDED","zone_type": "SEATED"|"GENERAL_ADMISSION"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -836,7 +870,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "audit_result": ["SUCCESS", "FAILURE"],"building_status": ["ACTIVE", "DEACTIVATED", "MAINTAINING"],"capability_code": ["MANAGE_STAFF", "MANAGE_VENUES", "MANAGE_MATCHES", "MANAGE_GATES", "VIEW_ORDERS", "SCAN_TICKETS", "OVERRIDE_CHECKIN", "VIEW_AUDIT_LOGS"],"employment_status": ["PROBATION", "ACTIVE", "ON_LEAVE", "SUSPENDED", "TERMINATED", "RESIGNED", "RETIRED"],"fan_status": ["ACTIVE", "SUSPENDED", "DEACTIVATED"],"match_status": ["DRAFT", "SCHEDULED", "LIVE", "FINISHED", "POSTPONED", "CANCELLED"],"order_status": ["PENDING", "PAID", "EXPIRED", "CANCELLED", "REFUNDED", "PARTIALLY_REFUNDED"],"seat_type": ["STANDARD", "WHEELCHAIR", "COMPANION", "OBSTRUCTED_VIEW", "VIP"],"staff_roles_status": ["ACTIVE", "ENDED", "PLANNED", "REVOKED"],"tenant_status": ["ACTIVE", "SUSPENDED", "DEACTIVATED"],"ticket_scan_result": ["VALID_ENTRY", "OVERRIDE_ENTRY", "DUPLICATE", "WRONG_GATE", "WRONG_MATCH", "INVALID_STATUS"],"ticket_status": ["HELD", "VALID", "CHECKED_IN", "EXPIRED", "CANCELLED", "REFUNDED"],"zone_type": ["SEATED", "GENERAL_ADMISSION"]
+            "audit_result": ["SUCCESS", "FAILURE"],"building_status": ["ACTIVE", "DEACTIVATED", "MAINTAINING"],"capability_code": ["MANAGE_STAFF", "MANAGE_VENUES", "MANAGE_MATCHES", "MANAGE_GATES", "VIEW_ORDERS", "SCAN_TICKETS", "OVERRIDE_CHECKIN", "VIEW_AUDIT_LOGS", "MANAGE_PAYMENTS", "REFUND_ORDERS"],"employment_status": ["PROBATION", "ACTIVE", "ON_LEAVE", "SUSPENDED", "TERMINATED", "RESIGNED", "RETIRED"],"fan_status": ["ACTIVE", "SUSPENDED", "DEACTIVATED"],"match_status": ["DRAFT", "SCHEDULED", "LIVE", "FINISHED", "POSTPONED", "CANCELLED"],"order_status": ["PENDING", "PAID", "EXPIRED", "CANCELLED", "REFUNDED", "PARTIALLY_REFUNDED"],"refund_status": ["PENDING", "SUCCEEDED", "FAILED", "CANCELED"],"seat_type": ["STANDARD", "WHEELCHAIR", "COMPANION", "OBSTRUCTED_VIEW", "VIP"],"staff_roles_status": ["ACTIVE", "ENDED", "PLANNED", "REVOKED"],"tenant_status": ["ACTIVE", "SUSPENDED", "DEACTIVATED"],"ticket_scan_result": ["VALID_ENTRY", "OVERRIDE_ENTRY", "DUPLICATE", "WRONG_GATE", "WRONG_MATCH", "INVALID_STATUS"],"ticket_status": ["HELD", "VALID", "CHECKED_IN", "EXPIRED", "CANCELLED", "REFUNDED"],"zone_type": ["SEATED", "GENERAL_ADMISSION"]
           }
         }
 } as const
