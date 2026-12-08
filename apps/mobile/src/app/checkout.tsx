@@ -97,7 +97,13 @@ export default function CheckoutScreen() {
       ) : (
         <PageScroll bottom={32}>
           {data.status === 'PAID' ? (
-            <PaidState order={data} onDone={goHome} />
+            <PaidState
+              order={data}
+              onDone={goHome}
+              onViewPass={(ticketId) =>
+                router.push({ pathname: '/ticket/[id]', params: { id: ticketId } })
+              }
+            />
           ) : (
             <PendingState order={data} />
           )}
@@ -214,9 +220,18 @@ function PendingState({ order }: { order: MyOrder }) {
   );
 }
 
-function PaidState({ order, onDone }: { order: MyOrder; onDone: () => void }) {
+function PaidState({
+  order,
+  onDone,
+  onViewPass,
+}: {
+  order: MyOrder;
+  onDone: () => void;
+  onViewPass: (ticketId: string) => void;
+}) {
   const t = useTranslator();
   const display = useTenantDisplay();
+  const pass = order.tickets.find((ticket) => ticket.status === 'VALID');
 
   return (
     <Card style={[styles.statusCard, styles.paidCard]}>
@@ -233,6 +248,13 @@ function PaidState({ order, onDone }: { order: MyOrder; onDone: () => void }) {
       <AppText variant="h3" style={styles.paidTotal}>
         {formatMoney(order.total, order.currency, display.locale)}
       </AppText>
+      {pass ? (
+        <PrimaryButton
+          label={t('View your pass')}
+          onPress={() => onViewPass(pass.id)}
+          style={styles.paidAction}
+        />
+      ) : null}
       <PrimaryButton label={t('Back to fixtures')} tone="dark" onPress={onDone} />
     </Card>
   );
@@ -316,6 +338,7 @@ const styles = StyleSheet.create({
   countdown: { marginTop: 14, alignItems: 'flex-start' },
   countdownLabel: { fontSize: 9, letterSpacing: 1.4, marginTop: 2 },
   paidTotal: { marginTop: 8, marginBottom: 12 },
+  paidAction: { marginBottom: 10 },
   ticketsCard: { marginHorizontal: 20, marginTop: 16, padding: 16 },
   cardTitleRow: {
     flexDirection: 'row',

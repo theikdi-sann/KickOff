@@ -24,6 +24,7 @@ import { useClub, useTenantDisplay } from '@/lib/display';
 import { useTranslator } from '@/lib/i18n';
 import { useProfile } from '@/lib/queries/profile';
 import { useMatchCatalog, type MatchCatalogRow } from '@/lib/queries/sales';
+import { useMyTickets } from '@/lib/queries/tickets';
 import { colors, radii, shadow } from '@/lib/theme';
 
 export default function HomeScreen() {
@@ -34,6 +35,7 @@ export default function HomeScreen() {
   const club = useClub();
   const tenantId = club.data?.id;
   const catalog = useMatchCatalog(tenantId);
+  const tickets = useMyTickets();
 
   const profile = profileQuery.data;
   const firstName = (profile?.fullName ?? 'there').split(' ')[0];
@@ -109,7 +111,7 @@ export default function HomeScreen() {
 
         <View style={styles.statsRow}>
           <Stat
-            value="—"
+            value={tickets.isLoading ? '—' : String(tickets.data?.length ?? 0)}
             label={t('Active passes')}
             icon={<TicketIcon size={15} color={colors.primary} />}
           />
