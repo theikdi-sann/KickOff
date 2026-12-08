@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { CreateGateForm, CreateZoneForm } from './venue-forms';
+import { SeatManager } from './seat-manager';
 
 export default async function VenueDetailPage({
   params,
@@ -30,7 +31,7 @@ export default async function VenueDetailPage({
     redirect(`/club/${slug}`);
   }
 
-  const [{ data: venue }, { data: zoneRows }] = await Promise.all([
+  const [{ data: venue }, { data: zoneRows }, { data: seatCounts }] = await Promise.all([
     supabase
       .from('venues')
       .select('id, name, city, address, capacity')
@@ -43,6 +44,10 @@ export default async function VenueDetailPage({
       .eq('venue_id', venueId)
       .eq('tenant_id', tenant.id)
       .order('name'),
+    supabase.rpc('seat_counts_by_zone', {
+      p_tenant_id: tenant.id,
+      p_venue_id: venueId,
+    }),
   ]);
 
   if (!venue) notFound();
@@ -52,6 +57,15 @@ export default async function VenueDetailPage({
     (zone.gates ?? []).map((gate) => ({ ...gate, zoneName: zone.name })),
   );
   const zoneOptions = zones.map((zone) => ({ id: zone.id, name: zone.name }));
+  const seatCountByZone = new Map(
+    (seatCounts ?? []).map((row) => [row.zone_id, Number(row.seat_count)]),
+  );
+  const seatZoneOptions = zones.map((zone) => ({
+    id: zone.id,
+    name: zone.name,
+    capacity: zone.capacity,
+    seatCount: seatCountByZone.get(zone.id) ?? 0,
+  }));
 
   return (
     <main className="space-y-8">
@@ -77,6 +91,7 @@ export default async function VenueDetailPage({
                 <th className="px-4 py-2 font-medium">Name</th>
                 <th className="px-4 py-2 font-medium">Type</th>
                 <th className="px-4 py-2 font-medium">Capacity</th>
+                <th className="px-4 py-2 font-medium">Seats</th>
                 <th className="px-4 py-2 font-medium">Gates</th>
               </tr>
             </thead>
@@ -87,12 +102,15 @@ export default async function VenueDetailPage({
                   <td className="px-4 py-2 font-medium">{zone.name}</td>
                   <td className="px-4 py-2 text-xs">{zone.zone_type}</td>
                   <td className="px-4 py-2">{zone.capacity?.toLocaleString() ?? '—'}</td>
+                  <td className="px-4 py-2">
+                    {(seatCountByZone.get(zone.id) ?? 0).toLocaleString()}
+                  </td>
                   <td className="px-4 py-2">{zone.gates?.length ?? 0}</td>
                 </tr>
               ))}
               {zones.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-3 text-sm text-neutral-500">
+                  <td colSpan={6} className="px-4 py-3 text-sm text-neutral-500">
                     No zones yet.
                   </td>
                 </tr>
@@ -100,6 +118,19 @@ export default async function VenueDetailPage({
             </tbody>
           </table>
         </div>
+      </section>
+
+      {/* Seats Section */}
+      <section className="space-y-4">
+        <h2 className="text-lg font-medium">Seat Inventory</h2>
+        {canManageVenues && (
+          <SeatManager tenantId={tenant.id} zones={seatZoneOptions} />
+        )}
+        {!canManageVenues && (
+          <p className="rounded border bg-neutral-50 p-3 text-sm text-neutral-600">
+            Seat inventory is managed by staff with MANAGE_VENUES.
+          </p>
+        )}
       </section>
 
       {/* Gates Section */}

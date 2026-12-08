@@ -624,6 +624,17 @@ isOneToOne: false
             "add_club_staff_atomic":
 { Args: { "p_full_name": string,"p_granted_by_staff_id": string,"p_phone": string,"p_profile_id": string,"p_role_ids": (string)[],"p_tenant_id": string }; Returns: string
                            },
+"ensure_my_fan":
+{ Args: { "p_tenant_id": string }; Returns: string
+                           },
+"ensure_my_fan_by_slug":
+{ Args: { "p_slug": string }; Returns: {
+              "fan_id": string,"tenant_id": string
+            }[]
+                           },
+"fan_owns_active":
+{ Args: { "p_fan_id": string,"p_tenant_id": string }; Returns: boolean
+                           },
 "get_my_tenant_capabilities":
 { Args: { "p_tenant_id": string }; Returns: (Database["public"]['Enums']["capability_code"])[]
                            },
@@ -656,6 +667,11 @@ isOneToOne: false
 "scan_ticket_by_token":
 { Args: { "p_gate_id": string,"p_is_override"?: boolean,"p_match_id": string,"p_override_reason"?: string,"p_qr_token": string,"p_tenant_id": string }; Returns: {
               "log_id": string,"scan_result": Database["public"]['Enums']["ticket_scan_result"],"scanned_at": string
+            }[]
+                           },
+"seat_counts_by_zone":
+{ Args: { "p_tenant_id": string,"p_venue_id": string }; Returns: {
+              "active_count": number,"seat_count": number,"zone_id": string
             }[]
                            },
 "set_gate_open_offset":

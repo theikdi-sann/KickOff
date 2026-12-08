@@ -1,5 +1,5 @@
 import type { User } from '@supabase/supabase-js';
-import { createLogger, staffRoleOf, type StaffRole } from '@kickoff/shared';
+import { createLogger } from '@kickoff/shared';
 import { invokeFunction } from './functions';
 import { supabase } from './supabase';
 
@@ -9,7 +9,6 @@ export interface AppProfile {
   id: string;
   email: string;
   fullName: string;
-  role: StaffRole;
   phone?: string;
   initials: string;
   joinedAt: string;
@@ -47,10 +46,6 @@ export function profileFromUser(user: User, row?: ProfileRow | null): AppProfile
     id: user.id,
     email,
     fullName,
-    // The role comes from the JWT claim the session carries. The legacy
-    // `profiles.role` column goes with 0048 — the club's membership is the
-    // authority, and the app reads the claim the same way the Edge guards do.
-    role: staffRoleOf((user.app_metadata as Record<string, unknown> | undefined)?.role) ?? 'customer',
     phone: row?.phone ?? undefined,
     initials: initialsFor(fullName),
     joinedAt: row?.created_at ?? user.created_at,
@@ -82,24 +77,6 @@ interface BootstrapResult {
   slug: string;
 }
 
-/**
- * Binds this session to the club the app was built for (ADR-004 §1, D-29).
- *
- * A white-label build carries its slug (`EXPO_PUBLIC_CLUB_SLUG`); this asks
- * the `bootstrap` Edge function to write `app_metadata.tenant_id`, the claim
- * `current_tenant()` — and every tenant-scoped read — resolves the session
- * by. Two rules make it safe to run on every session establishment:
- *
- *   - **non-blocking**: while the claim is absent the database resolves the
- *     deployment's default club, so a failed bind costs at worst one read of
- *     the wrong club's public catalogue — never a sign-in;
- *   - **rotate only on change**: the claim lives in the JWT, so a bind that
- *     moved the club refreshes the session — otherwise the old token keeps
- *     resolving the old club until its natural refresh.
- *
- * A build without the slug (a plain checkout) skips the call: the default
- * club *is* the club there.
- */
 export async function bindClubToSession(user: User): Promise<void> {
   const slug = process.env.EXPO_PUBLIC_CLUB_SLUG;
   if (!slug) return;
@@ -115,6 +92,23 @@ export async function bindClubToSession(user: User): Promise<void> {
     // Logged, not thrown: the caller has a valid session already, and the
     // next app start binds again (the hydrate path).
     log.warn('club.bind_failed', { userId: user.id, slug, error });
+  }
+}
+
+/**
+ * Creates the signed-in supporter's `fans` row for this build's club, if it
+ * does not exist yet. Non-blocking: a supporter account is still valid even
+ * when the bind/fan step is unavailable (e.g. no slug in a plain checkout).
+ */
+export async function ensureFanMembership(): Promise<void> {
+  const slug = process.env.EXPO_PUBLIC_CLUB_SLUG;
+  if (!slug) return;
+
+  try {
+    const { error } = await supabase.rpc('ensure_my_fan_by_slug', { p_slug: slug });
+    if (error) throw new Error(error.message);
+  } catch (error) {
+    log.warn('club.fan_bootstrap_failed', { slug, error });
   }
 }
 
