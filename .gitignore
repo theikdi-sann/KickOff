@@ -27,4 +27,5 @@ test-results/
 *.pdf
 .aider*
 
-google-services.json
+# apps/mobile/google-services.json is committed: it only holds public Firebase
+# identifiers and EAS Build must upload it for the Android config plugin.
