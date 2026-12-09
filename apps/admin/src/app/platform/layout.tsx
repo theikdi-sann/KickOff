@@ -7,6 +7,7 @@ import { SignOutButton } from '@/components/sign-out-button';
 const platformNavItems: NavItem[] = [
   { href: '/platform', label: 'Overview', exact: true },
   { href: '/platform/tenants', label: 'Onboard & Clubs' },
+  { href: '/platform/apps', label: 'Club Apps' },
 ];
 
 export default async function PlatformLayout({
