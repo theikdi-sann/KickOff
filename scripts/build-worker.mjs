@@ -133,6 +133,50 @@ async function uploadApk(tenantId, buildId, filePath) {
   return `${SUPABASE_URL}/storage/v1/object/public/apks/${objectPath}`;
 }
 
+function jsonCandidates(stdout) {
+  const candidates = [];
+  for (const line of stdout.split('\n')) {
+    const text = line.trim();
+    if (!text.startsWith('{') && !text.startsWith('[')) continue;
+    try {
+      candidates.push(JSON.parse(text));
+    } catch {
+      // Not a JSON line; progress output is ignored.
+    }
+  }
+  try {
+    candidates.push(JSON.parse(stdout));
+  } catch {
+    // Whole output is not JSON.
+  }
+  return candidates;
+}
+
+function buildFrom(parsed) {
+  if (Array.isArray(parsed)) return parsed.find((item) => item && typeof item.id === 'string');
+  if (parsed && typeof parsed === 'object' && typeof parsed.id === 'string') return parsed;
+  if (parsed && typeof parsed === 'object' && typeof parsed.buildId === 'string') return parsed;
+  return null;
+}
+
+function artifactFrom(build) {
+  return build?.artifacts?.buildUrl ?? build?.artifacts?.applicationArchiveUrl ?? null;
+}
+
+async function fetchBuildArtifact(buildId) {
+  const { stdout } = await run(
+    'sh',
+    ['-c', `${EAS_CLI} build:view ${JSON.stringify(buildId)} --json`],
+    { cwd: MOBILE_DIR },
+  );
+  for (const candidate of jsonCandidates(stdout)) {
+    const build = buildFrom(candidate);
+    const url = artifactFrom(build);
+    if (url) return url;
+  }
+  return null;
+}
+
 function run(command, args, options = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
@@ -226,22 +270,22 @@ async function buildClub(tenantId) {
       { cwd: MOBILE_DIR },
     );
 
-    const jsonStart = stdout.lastIndexOf('\n{');
-    const raw = jsonStart >= 0 ? stdout.slice(jsonStart + 1) : stdout;
-    let result;
-    try {
-      result = JSON.parse(raw.trim());
-    } catch {
-      throw new Error('Could not parse EAS build JSON output');
+    const build = jsonCandidates(stdout).map(buildFrom).find(Boolean);
+    if (!build) throw new Error('Could not parse EAS build JSON output');
+
+    if (build.status && build.status !== 'FINISHED') {
+      throw new Error(`EAS build ended with status ${build.status}`);
     }
 
-    if (result.status && result.status !== 'FINISHED') {
-      throw new Error(`EAS build ended with status ${result.status}`);
-    }
+    const easBuildId = build.id ?? build.buildId;
+    if (!easBuildId) throw new Error('EAS build did not return a build id');
 
-    const easBuildId = result.id;
-    const artifactUrl = result.artifacts?.buildUrl;
-    if (!easBuildId || !artifactUrl) throw new Error('EAS build did not return an APK');
+    let artifactUrl = artifactFrom(build);
+    if (!artifactUrl) {
+      console.log(`[build] artifact missing from build output, fetching ${easBuildId}`);
+      artifactUrl = await fetchBuildArtifact(String(easBuildId));
+    }
+    if (!artifactUrl) throw new Error('EAS build did not return an APK');
 
     console.log(`[build] downloading APK ${artifactUrl}`);
     const apkPath = path.join(assetDir, `${easBuildId}.apk`);
