@@ -54,10 +54,8 @@ function RootNavigator() {
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="match/[id]" />
-        <Stack.Screen name="seats/[matchId]" />
         <Stack.Screen name="checkout" options={{ presentation: 'modal' }} />
         <Stack.Screen name="ticket/[id]" />
-        <Stack.Screen name="news/[id]" />
         <Stack.Screen name="orders" />
       </Stack>
     </ClubThemeProvider>
