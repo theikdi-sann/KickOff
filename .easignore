@@ -1,0 +1,59 @@
+# EAS archive rules.
+#
+# This file replaces every .gitignore for EAS uploads, so it must contain the
+# ignores from both the repository root and apps/mobile/. The final rules
+# re-include the worker-generated branding files, which are intentionally not
+# committed but are needed by `expo prebuild`.
+
+node_modules/
+.expo/
+.next/
+out/
+dist/
+dist-web/
+build/
+*.log
+
+# secrets and local env
+.env
+.env.*
+!.env.example
+!.env.local.example
+.env.local
+.env*.local
+supabase/.env
+apps/admin/.env.local
+*firebase-adminsdk*.json
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+
+.DS_Store
+.expo-shared/
+coverage/
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
+
+# Tests and generated artifacts
+playwright-report/
+test-results/
+*.pdf
+.aider*
+*.tsbuildinfo
+.kotlin/
+*.orig.*
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+apps/mobile/ios/
+apps/mobile/android/
+
+# Worker-generated assets are untracked but must be uploaded for prebuild.
+# The worker only writes public branding files here and deletes the directory
+# after each build. Never place secrets in this directory.
