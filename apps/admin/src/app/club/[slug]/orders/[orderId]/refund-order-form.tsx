@@ -55,11 +55,22 @@ export function RefundOrderForm({
         throw new Error(body?.error ?? invokeError.message);
       }
 
-      setMessage(
-        `Refund ${data?.refundStatus ?? 'submitted'}. ${
-          data?.recorded ? 'Order and tickets updated.' : 'The Stripe webhook will finish the update.'
-        }`,
-      );
+      const status = data?.refundStatus ?? 'submitted';
+      if (status === 'SUCCEEDED') {
+        setMessage(
+          `Refund succeeded. ${
+            data?.recorded ? 'Order and tickets updated.' : 'The Stripe webhook will finish the update.'
+          }`,
+        );
+      } else if (status === 'PENDING') {
+        setMessage(
+          'Refund submitted. Stripe emailed the customer to collect their bank details. The order stays PAID until the refund completes.',
+        );
+      } else if (status === 'FAILED' || status === 'CANCELED') {
+        setMessage(`Refund ${status.toLowerCase()}. The order was not changed.`);
+      } else {
+        setMessage(`Refund ${status}.`);
+      }
       setReason('');
       router.refresh();
     } catch (caught) {

@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
   const { data: order, error: orderError } = await admin
     .from('orders')
     .select(
-      'id,order_number,tenant_id,status,currency,subtotal,total,stripe_payment_intent_id',
+      'id,order_number,tenant_id,status,currency,subtotal,total,stripe_payment_intent_id,fan_id',
     )
     .eq('id', parsed.data.orderId)
     .maybeSingle();
@@ -128,10 +128,59 @@ Deno.serve(async (req) => {
   const stripeAccountId = String(tenant.stripe_account_id);
 
   try {
+    // Some payment methods (PromptPay, Konbini, bank transfers) cannot be
+    // refunded automatically. Stripe emails the customer a link to collect
+    // their bank details, so it needs the email used at checkout.
+    let instructionsEmail: string | undefined;
+    let paymentMethodType: string | undefined;
+
+    try {
+      const paymentIntent = await stripe.paymentIntents.retrieve(
+        String(order.stripe_payment_intent_id),
+        { expand: ['latest_charge'] },
+        { stripeAccount: stripeAccountId },
+      );
+      const latestCharge = paymentIntent.latest_charge;
+      const charge = latestCharge && typeof latestCharge !== 'string' ? latestCharge : null;
+      paymentMethodType = charge?.payment_method_details?.type ?? undefined;
+      instructionsEmail = charge?.billing_details?.email?.trim() || undefined;
+
+      if (!instructionsEmail) {
+        const { data: fan } = await admin
+          .from('fans')
+          .select('profile_id')
+          .eq('tenant_id', order.tenant_id)
+          .eq('id', order.fan_id)
+          .maybeSingle();
+
+        if (fan?.profile_id) {
+          const { data: profile } = await admin
+            .from('profiles')
+            .select('email')
+            .eq('id', fan.profile_id)
+            .maybeSingle();
+          instructionsEmail = profile?.email?.trim() || undefined;
+        }
+      }
+    } catch (lookupError) {
+      // Card refunds do not need the email; keep going and let Stripe decide.
+      log.warn('refund-order: could not read payment method details', lookupError);
+    }
+
+    if (paymentMethodType && paymentMethodType !== 'card' && !instructionsEmail) {
+      return errorResponse(
+        'This payment method needs the customer email to process the refund, but none was found',
+        409,
+      );
+    }
+
     const refund = await stripe.refunds.create(
       {
         payment_intent: String(order.stripe_payment_intent_id),
         reason: 'requested_by_customer',
+        ...(instructionsEmail && paymentMethodType !== 'card'
+          ? { instructions_email: instructionsEmail }
+          : {}),
         metadata: {
           tenant_id: order.tenant_id,
           order_id: order.id,
@@ -142,7 +191,9 @@ Deno.serve(async (req) => {
       },
       {
         stripeAccount: stripeAccountId,
-        idempotencyKey: `refund:${order.id}`,
+        // v2 escapes the cached 4xx from the first attempt; a successful
+        // refund is still replayed for retries with the same key.
+        idempotencyKey: `refund:${order.id}:v2`,
       },
     );
 
