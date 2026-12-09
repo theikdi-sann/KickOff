@@ -64,7 +64,8 @@ body {
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-pitch px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-pitch-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-pitch px-4 py-2.5 text-sm font-semibold transition hover:bg-pitch-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+    color: var(--brand-on-primary, #fff);
   }
 
   .btn-gold {

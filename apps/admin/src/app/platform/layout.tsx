@@ -1,13 +1,14 @@
 import { redirect } from 'next/navigation';
+import { clubCssVariables, platformTheme, type PlatformMeResponse } from '@kickoff/shared';
+import type { CSSProperties } from 'react';
+import { DashboardShell } from '@/components/dashboard-shell';
+import type { NavItem } from '@/components/portal-nav';
 import { createClient } from '@/lib/supabase/server';
-import type { PlatformMeResponse } from '@kickoff/shared';
-import { NavItem, PortalNav } from '@/components/portal-nav';
-import { SignOutButton } from '@/components/sign-out-button';
 
 const platformNavItems: NavItem[] = [
-  { href: '/platform', label: 'Overview', exact: true },
-  { href: '/platform/tenants', label: 'Onboard & Clubs' },
-  { href: '/platform/apps', label: 'Club Apps' },
+  { href: '/platform', label: 'Overview', exact: true, icon: 'dashboard', section: 'Platform' },
+  { href: '/platform/tenants', label: 'Onboard & Clubs', icon: 'users', section: 'Platform' },
+  { href: '/platform/apps', label: 'Club Apps', icon: 'smartphone', section: 'Platform' },
 ];
 
 export default async function PlatformLayout({
@@ -39,23 +40,17 @@ export default async function PlatformLayout({
   if (!res.ok) redirect('/unauthorized');
 
   const me: PlatformMeResponse = await res.json();
-  
+
   return (
-    <div className="flex min-h-screen">
-      <aside className="flex w-56 flex-col justify-between border-r bg-neutral-50 p-4">
-        <div className="space-y-6">
-          <div>
-            <div className="font-semibold">Kick Off Platform</div>
-            <div className="text-xs text-neutral-500">{me.role}</div>
-          </div>
-          <PortalNav items={platformNavItems} />
-        </div>
-        <div className="space-y-2 border-t pt-4">
-          <div className="truncate text-xs text-neutral-600">{me.email}</div>
-          <SignOutButton />
-        </div>
-      </aside>
-      <div className="flex-1 p-6">{children}</div>
-    </div>
+    <DashboardShell
+      brandTitle="KickOff Platform"
+      brandSubtitle="Platform Console"
+      role={me.role}
+      userEmail={me.email ?? session.user.email ?? ''}
+      navItems={platformNavItems}
+      accentStyle={clubCssVariables(platformTheme) as CSSProperties}
+    >
+      {children}
+    </DashboardShell>
   );
 }
