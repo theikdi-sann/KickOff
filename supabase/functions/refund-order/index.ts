@@ -2,6 +2,7 @@ import type Stripe from 'stripe';
 import { corsHeaders, errorResponse, jsonResponse } from '../_shared/cors.ts';
 import { RefundOrderInputSchema } from '../_shared/dto/refund-order.ts';
 import { log } from '../_shared/log.ts';
+import { notifyOrderEvent } from '../_shared/push.ts';
 import { stripe } from '../_shared/stripe.ts';
 import { createAdminClient, createUserClient, getAuthenticatedUser } from '../_shared/supabase.ts';
 
@@ -222,6 +223,19 @@ Deno.serve(async (req) => {
       }
 
       const recorded = Array.isArray(settled) ? settled[0] : settled;
+
+      if (status === 'SUCCEEDED') {
+        try {
+          await notifyOrderEvent({
+            tenantId: order.tenant_id,
+            orderId: order.id,
+            event: 'refund',
+            refundId: refund.id,
+          });
+        } catch (pushError) {
+          log.warn('refund-order: refund notification failed', pushError);
+        }
+      }
 
       return jsonResponse({
         refundId: refund.id,

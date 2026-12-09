@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { AppBrandingForm, type TenantAppRecord } from './app-branding-form';
 import { BuildApkButton } from './build-apk-button';
+import { BroadcastForm } from './broadcast-form';
 
 interface TenantAppRow {
   tenant_id: string;
@@ -64,6 +65,11 @@ export default async function PlatformAppPage({
 
   const builds = (buildData ?? []) as BuildRow[];
 
+  const { count: deviceCount } = await supabase
+    .from('devices')
+    .select('id', { count: 'exact', head: true })
+    .eq('tenant_id', tenantId);
+
   const initial: TenantAppRecord = {
     tenantId: row.tenant_id,
     tenantName: row.tenant_name,
@@ -99,10 +105,15 @@ export default async function PlatformAppPage({
               ? 'Edit the branding used by this club’s Android build.'
               : 'This club has no app configuration yet.'}
           </p>
+          <p className="mt-1 text-xs text-neutral-500">
+            {deviceCount ?? 0} registered push device{(deviceCount ?? 0) === 1 ? '' : 's'}
+          </p>
         </div>
       </div>
 
       <AppBrandingForm initial={initial} />
+
+      <BroadcastForm tenantId={row.tenant_id} />
 
       <section className="max-w-3xl space-y-3">
         <div className="flex items-start justify-between gap-4">

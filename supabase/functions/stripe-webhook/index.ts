@@ -1,6 +1,7 @@
 import type Stripe from 'stripe';
 import { corsHeaders, errorResponse, jsonResponse } from '../_shared/cors.ts';
 import { log } from '../_shared/log.ts';
+import { notifyOrderEvent } from '../_shared/push.ts';
 import { stripe, stripeCryptoProvider, stripeWebhookSecret } from '../_shared/stripe.ts';
 import { createAdminClient } from '../_shared/supabase.ts';
 
@@ -144,6 +145,19 @@ async function settleRefund(params: {
     status: settled?.order_status,
     refundedTotal: settled?.refunded_total,
   });
+
+  if (params.status === 'SUCCEEDED') {
+    try {
+      await notifyOrderEvent({
+        tenantId,
+        orderId,
+        event: 'refund',
+        refundId: params.refundId,
+      });
+    } catch (pushError) {
+      log.warn('stripe-webhook: refund notification failed', pushError);
+    }
+  }
 }
 
 /**
@@ -242,6 +256,12 @@ Deno.serve(async (req) => {
           status: settled?.order_status,
           tickets: settled?.ticket_count,
         });
+
+        try {
+          await notifyOrderEvent({ tenantId, orderId, event: 'paid' });
+        } catch (pushError) {
+          log.warn('stripe-webhook: paid notification failed', pushError);
+        }
 
         return jsonResponse({ received: true });
       }

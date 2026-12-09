@@ -456,3 +456,15 @@ verify_jwt = true
 [functions.stripe-webhook]
 # Stripe authenticates with its signing secret; there is no Supabase JWT.
 verify_jwt = false
+
+[functions.register-device]
+# Fans register their Expo push token with their session JWT.
+verify_jwt = true
+
+[functions.send-push]
+# Platform staff send a club broadcast with their session JWT.
+verify_jwt = true
+
+[functions.push-dispatch]
+# Called by pg_cron through pg_net; authenticated by x-push-secret.
+verify_jwt = false

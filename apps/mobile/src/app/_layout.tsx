@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
 import { StripeRoot } from '@/components/StripeRoot';
+import { PushRegistrar } from '@/components/PushRegistrar';
 import { useTranslator } from '@/lib/i18n';
 import { QueryProvider } from '@/lib/queries/query-provider';
 import { AppProvider, useApp } from '@/lib/store';
@@ -37,21 +38,24 @@ function RootNavigator() {
   if (!hydrated) return <BrandSplash />;
 
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: colors.bg },
-        animation: 'slide_from_right',
-      }}>
-      <Stack.Screen name="(auth)" />
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="match/[id]" />
-      <Stack.Screen name="seats/[matchId]" />
-      <Stack.Screen name="checkout" options={{ presentation: 'modal' }} />
-      <Stack.Screen name="ticket/[id]" />
-      <Stack.Screen name="news/[id]" />
-      <Stack.Screen name="orders" />
-    </Stack>
+    <>
+      <PushRegistrar />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.bg },
+          animation: 'slide_from_right',
+        }}>
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="match/[id]" />
+        <Stack.Screen name="seats/[matchId]" />
+        <Stack.Screen name="checkout" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="ticket/[id]" />
+        <Stack.Screen name="news/[id]" />
+        <Stack.Screen name="orders" />
+      </Stack>
+    </>
   );
 }
 
