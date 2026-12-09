@@ -28,6 +28,7 @@
     "db:push": "npx supabase db push",
     "db:types": "npx supabase gen types typescript --local -s public,platform > packages/shared/src/database.types.ts",
     "functions:serve": "npx supabase functions serve",
+    "worker:builds": "node scripts/build-worker.mjs",
     "bootstrap:superadmin": "./scripts/bootstrap-superadmin.sh"
   },
   "dependencies": {
