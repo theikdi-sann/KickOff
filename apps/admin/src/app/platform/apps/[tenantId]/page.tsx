@@ -2,11 +2,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { AppBrandingForm, type TenantAppRecord } from './app-branding-form';
+import { BuildApkButton } from './build-apk-button';
 
 interface TenantAppRow {
   tenant_id: string;
   tenant_name: string;
   tenant_slug: string;
+  app_id: string | null;
   app_name: string | null;
   package_name: string | null;
   scheme: string | null;
@@ -103,11 +105,23 @@ export default async function PlatformAppPage({
       <AppBrandingForm initial={initial} />
 
       <section className="max-w-3xl space-y-3">
-        <div>
-          <h2 className="text-lg font-medium">Build history</h2>
-          <p className="text-sm text-neutral-600">
-            APK builds will appear here once the build worker is enabled.
-          </p>
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-medium">Build history</h2>
+            <p className="text-sm text-neutral-600">
+              Queued builds are picked up by the local build worker.
+            </p>
+          </div>
+          <BuildApkButton
+            tenantId={row.tenant_id}
+            appId={row.app_id}
+            version={row.version ?? '0.1.0'}
+            configured={Boolean(row.app_id)}
+            enabled={row.is_enabled ?? true}
+            active={builds.some(
+              (build) => build.status === 'QUEUED' || build.status === 'RUNNING',
+            )}
+          />
         </div>
 
         <div className="overflow-hidden rounded border">
