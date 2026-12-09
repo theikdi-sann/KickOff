@@ -2,40 +2,56 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { brand } from '@kickoff/shared/theme';
 
 /**
- * Dynamic Expo config. Keeps the generated native config in sync with the
- * environment while preserving every value that was previously in app.json.
+ * Dynamic, per-club Expo config.
  *
- * Native tint colours come from `brand` in `@kickoff/shared` so a palette
- * change stays a single-file edit.
+ * One codebase produces one app per club. Build-time values come from the
+ * club's EAS environment (see `eas.json`); runtime branding (colours, logo,
+ * display name inside the app) still comes from `public_tenants`.
+ *
+ * Every value has a safe fallback so `expo start` keeps working without a
+ * white-label environment.
  */
+const appName = process.env.APP_NAME ?? 'KickOff';
+const projectSlug = process.env.EAS_PROJECT_SLUG ?? 'kickoff';
+const appScheme = process.env.APP_SCHEME ?? 'kickoff';
+const androidPackage = process.env.ANDROID_PACKAGE ?? 'app.kickoff.fan';
+const appIcon = process.env.APP_ICON ?? './assets/images/icon.png';
+const appSplash = process.env.APP_SPLASH ?? './assets/images/splash-icon.png';
+const splashBackground = process.env.APP_SPLASH_BACKGROUND ?? brand.night;
+const adaptiveBackground = process.env.APP_ADAPTIVE_BACKGROUND ?? brand.night;
+const adaptiveBackgroundImage =
+  process.env.APP_ADAPTIVE_BACKGROUND_IMAGE ?? './assets/images/android-icon-background.png';
+const adaptiveForeground =
+  process.env.APP_ADAPTIVE_FOREGROUND ?? './assets/images/android-icon-foreground.png';
+const adaptiveMonochrome =
+  process.env.APP_ADAPTIVE_MONOCHROME ?? './assets/images/android-icon-monochrome.png';
+const primaryColor = process.env.APP_PRIMARY_COLOR ?? brand.primary;
+const googleServicesFile = process.env.GOOGLE_SERVICES_FILE || './google-services.json';
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: 'KickOff',
-  slug: 'kickoff',
+  name: appName,
+  slug: projectSlug,
   version: '0.1.0',
   orientation: 'portrait',
-  icon: './assets/images/icon.png',
-  scheme: 'kickoff',
+  icon: appIcon,
+  scheme: appScheme,
   userInterfaceStyle: 'light',
   android: {
-    package: 'app.kickoff.fan',
-    // Firebase Cloud Messaging (C10.4, GAP-06). Expo's config plugin copies
-    // this file into the native project and applies the google-services
-    // Gradle plugin; without it `FirebaseMessaging.getInstance()` throws and
-    // the app never obtains a push token. It holds public identifiers only
-    // (package name, API key), so it is committed — a white-label build
-    // points GOOGLE_SERVICES_FILE at its own club's file.
-    googleServicesFile: process.env.GOOGLE_SERVICES_FILE || './google-services.json',
+    package: androidPackage,
+    // Firebase Cloud Messaging. Each club's build gets its own
+    // `google-services.json` (same Firebase project, different Android app).
+    googleServicesFile,
     adaptiveIcon: {
-      backgroundColor: brand.night,
-      foregroundImage: './assets/images/android-icon-foreground.png',
-      backgroundImage: './assets/images/android-icon-background.png',
-      monochromeImage: './assets/images/android-icon-monochrome.png',
+      backgroundColor: adaptiveBackground,
+      foregroundImage: adaptiveForeground,
+      backgroundImage: adaptiveBackgroundImage,
+      monochromeImage: adaptiveMonochrome,
     },
     predictiveBackGestureEnabled: false,
   },
   ios: {
-    bundleIdentifier: 'app.kickoff.fan',
+    bundleIdentifier: process.env.IOS_BUNDLE_ID ?? 'app.kickoff.fan',
     supportsTablet: false,
   },
   web: {
@@ -47,8 +63,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
-        backgroundColor: brand.night,
-        image: './assets/images/splash-icon.png',
+        backgroundColor: splashBackground,
+        image: appSplash,
         imageWidth: 200,
       },
     ],
@@ -57,7 +73,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-notifications',
       {
-        color: brand.primary,
+        color: primaryColor,
         defaultChannel: 'default',
       },
     ],
@@ -68,13 +84,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   extra: {
     ...config.extra,
+    clubSlug: process.env.EXPO_PUBLIC_CLUB_SLUG,
     functionsUrl:
       process.env.EXPO_PUBLIC_FUNCTIONS_URL ??
       (process.env.EXPO_PUBLIC_SUPABASE_URL
         ? `${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1`
         : undefined),
     eas: {
-      projectId: process.env.EAS_PROJECT_ID,
+      projectId: process.env.EAS_PROJECT_ID ?? '6f1ad5f2-435e-4d40-ae54-50772a22bdcb',
     },
   },
 });

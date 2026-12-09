@@ -21,6 +21,54 @@
     },
     "production": {
       "autoIncrement": true
+    },
+    "club-buriram-fc": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EAS_PROJECT_ID": "6f1ad5f2-435e-4d40-ae54-50772a22bdcb",
+        "EXPO_PUBLIC_SUPABASE_URL": "http://192.168.0.164:54321",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN2ZWJpa2F3eW5hdmZ5ZmJqbnp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyNDYwNTEsImV4cCI6MjEwOTgyMjA1MX0.Py3Mf1WXpfjIm4_7S9av-Xh9N570NFEKnKfvVPIQ9Fg",
+        "EXPO_PUBLIC_FUNCTIONS_URL": "http://192.168.0.164:54321/functions/v1",
+        "EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY": "pk_test_51UZzefJmAjY1JWUfT3NrQsJ9BVfdznAZ3leoFsSZ4apHGVR329YQH5uyM4fVu9AyNHqZ1EMIjNi6VqKhVvmyebwY000cAtk9Fl",
+        "APP_NAME": "Buriram FC",
+        "APP_SCHEME": "buriramfc",
+        "ANDROID_PACKAGE": "app.kickoff.buriramfc",
+        "APP_ICON": "./branding/buriram-fc/icon.png",
+        "APP_SPLASH": "./branding/buriram-fc/splash-icon.png",
+        "APP_SPLASH_BACKGROUND": "#0B6B3A",
+        "APP_ADAPTIVE_BACKGROUND": "#0B6B3A",
+        "APP_PRIMARY_COLOR": "#0B6B3A",
+        "GOOGLE_SERVICES_FILE": "./branding/buriram-fc/google-services.json",
+        "EXPO_PUBLIC_CLUB_SLUG": "buriram-fc",
+        "APP_ADAPTIVE_BACKGROUND_IMAGE": "./branding/buriram-fc/android-icon-background.png"
+      }
+    },
+    "club-port-fc": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EAS_PROJECT_ID": "6f1ad5f2-435e-4d40-ae54-50772a22bdcb",
+        "EXPO_PUBLIC_SUPABASE_URL": "http://192.168.0.164:54321",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN2ZWJpa2F3eW5hdmZ5ZmJqbnp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyNDYwNTEsImV4cCI6MjEwOTgyMjA1MX0.Py3Mf1WXpfjIm4_7S9av-Xh9N570NFEKnKfvVPIQ9Fg",
+        "EXPO_PUBLIC_FUNCTIONS_URL": "http://192.168.0.164:54321/functions/v1",
+        "EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY": "pk_test_51UZzefJmAjY1JWUfT3NrQsJ9BVfdznAZ3leoFsSZ4apHGVR329YQH5uyM4fVu9AyNHqZ1EMIjNi6VqKhVvmyebwY000cAtk9Fl",
+        "APP_NAME": "Port FC",
+        "APP_SCHEME": "portfc",
+        "ANDROID_PACKAGE": "app.kickoff.portfc",
+        "APP_ICON": "./branding/port-fc/icon.png",
+        "APP_SPLASH": "./branding/port-fc/splash-icon.png",
+        "APP_SPLASH_BACKGROUND": "#F58220",
+        "APP_ADAPTIVE_BACKGROUND": "#F58220",
+        "APP_PRIMARY_COLOR": "#F58220",
+        "GOOGLE_SERVICES_FILE": "./branding/port-fc/google-services.json",
+        "EXPO_PUBLIC_CLUB_SLUG": "port-fc",
+        "APP_ADAPTIVE_BACKGROUND_IMAGE": "./branding/port-fc/android-icon-background.png"
+      }
     }
   },
   "submit": {
