@@ -81,22 +81,22 @@ export function RefundOrderForm({
   }
 
   return (
-    <div className="space-y-3 rounded border border-red-200 p-5">
+    <div className="panel space-y-3 border-red-200 p-5">
       <div>
-        <h2 className="text-lg font-medium">Refund</h2>
-        <p className="text-sm text-neutral-600">
+        <h2 className="text-base font-semibold text-slate-900">Refund</h2>
+        <p className="text-sm text-slate-500">
           Full refund of {amountLabel}. The money comes out of the club&apos;s Stripe balance.
           Tickets become REFUNDED and the seats are released.
         </p>
       </div>
 
       <label className="block text-sm">
-        <span className="mb-1 block text-xs text-neutral-500">Reason (optional)</span>
+        <span className="mb-1 block text-xs text-slate-500">Reason (optional)</span>
         <input
           value={reason}
           onChange={(event) => setReason(event.target.value)}
           maxLength={500}
-          className="w-full rounded border px-3 py-2 text-sm"
+          className="input"
           placeholder="e.g. match postponed, supporter request"
         />
       </label>

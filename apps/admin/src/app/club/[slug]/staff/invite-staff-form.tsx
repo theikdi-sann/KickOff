@@ -114,19 +114,19 @@ export function InviteStaffForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded border p-4">
-      <h2 className="text-lg font-medium">Invite Staff Member</h2>
+    <form onSubmit={handleSubmit} className="panel space-y-4 p-5">
+      <h2 className="text-base font-semibold text-slate-900">Invite Staff Member</h2>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div>
-          <label className="mb-1 block text-sm font-medium">Full Name</label>
+          <label className="label">Full Name</label>
           <input
             type="text"
             required
             placeholder="Niran Gatekeeper"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            className="w-full rounded border px-3 py-2"
+            className="input"
           />
           {fieldErrors.fullName && (
             <p className="mt-1 text-xs text-red-600">{fieldErrors.fullName[0]}</p>
@@ -134,14 +134,14 @@ export function InviteStaffForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Email</label>
+          <label className="label">Email</label>
           <input
             type="email"
             required
             placeholder="staff@club.local"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded border px-3 py-2"
+            className="input"
           />
           {fieldErrors.email && (
             <p className="mt-1 text-xs text-red-600">{fieldErrors.email[0]}</p>
@@ -149,14 +149,14 @@ export function InviteStaffForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Phone</label>
+          <label className="label">Phone</label>
           <input
             type="tel"
             required
             placeholder="+66899998888"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="w-full rounded border px-3 py-2"
+            className="input"
           />
           {fieldErrors.phone && (
             <p className="mt-1 text-xs text-red-600">{fieldErrors.phone[0]}</p>
@@ -186,10 +186,10 @@ export function InviteStaffForm({
         )}
       </div>
 
-      {error && <p className="rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      {successMsg && <p className="rounded bg-green-50 p-3 text-sm text-green-800">{successMsg}</p>}
+      {error && <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {successMsg && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{successMsg}</p>}
       {setupLink && (
-        <div className="rounded bg-green-50 p-3 text-sm text-green-800">
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           <p className="mb-1">One-time setup link:</p>
           <a
             href={setupLink}
@@ -205,7 +205,7 @@ export function InviteStaffForm({
       <button
         type="submit"
         disabled={loading}
-        className="rounded bg-black px-5 py-2 text-sm text-white disabled:opacity-50"
+        className="btn-primary"
       >
         {loading ? 'Sending invite...' : 'Invite Staff'}
       </button>

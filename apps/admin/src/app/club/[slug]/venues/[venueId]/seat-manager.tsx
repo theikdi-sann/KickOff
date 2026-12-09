@@ -116,7 +116,7 @@ export function SeatManager({
 
   if (zones.length === 0) {
     return (
-      <p className="rounded border bg-neutral-50 p-3 text-sm text-neutral-600">
+      <p className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">
         Create a zone before generating seats.
       </p>
     );
@@ -124,14 +124,14 @@ export function SeatManager({
 
   return (
     <div className="space-y-4">
-      <form onSubmit={handleSubmit} className="space-y-3 rounded border p-4">
+      <form onSubmit={handleSubmit} className="panel space-y-3 p-5">
         <h3 className="font-medium">Generate Seats</h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-5">
           <select
             value={zoneId}
             onChange={(e) => setZoneId(e.target.value)}
             required
-            className="rounded border px-3 py-2 text-sm"
+            className="input"
           >
             {zones.map((zone) => (
               <option key={zone.id} value={zone.id}>
@@ -146,7 +146,7 @@ export function SeatManager({
             placeholder="Start row (A)"
             value={startRow}
             onChange={(e) => setStartRow(e.target.value.toUpperCase())}
-            className="rounded border px-3 py-2 text-sm font-mono"
+            className="input font-mono text-sm"
           />
           <input
             type="number"
@@ -156,7 +156,7 @@ export function SeatManager({
             placeholder="Rows"
             value={rowCount}
             onChange={(e) => setRowCount(e.target.value)}
-            className="rounded border px-3 py-2 text-sm"
+            className="input"
           />
           <input
             type="number"
@@ -166,12 +166,12 @@ export function SeatManager({
             placeholder="Seats per row"
             value={seatsPerRow}
             onChange={(e) => setSeatsPerRow(e.target.value)}
-            className="rounded border px-3 py-2 text-sm"
+            className="input"
           />
           <select
             value={seatType}
             onChange={(e) => setSeatType(e.target.value as SeatType)}
-            className="rounded border px-3 py-2 text-sm"
+            className="input"
           >
             {SeatTypeSchema.options.map((option) => (
               <option key={option} value={option}>
@@ -186,26 +186,26 @@ export function SeatManager({
           <button
             type="submit"
             disabled={loading}
-            className="rounded bg-black px-4 py-1.5 text-sm text-white disabled:opacity-50"
+            className="btn-primary"
           >
             {loading ? 'Generating...' : 'Generate seats'}
           </button>
-          <span className="text-xs text-neutral-500">
+          <span className="text-xs text-slate-500">
             {preview.toLocaleString()} seats will be created
           </span>
         </div>
       </form>
 
-      <div className="overflow-x-auto rounded border">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b bg-neutral-50">
+      <div className="panel table-wrap">
+        <table className="table">
+          <thead >
             <tr>
               <th className="px-4 py-2 font-medium">Zone</th>
               <th className="px-4 py-2 font-medium">Capacity</th>
               <th className="px-4 py-2 font-medium">Seats</th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody >
             {zones.map((zone) => (
               <tr key={zone.id}>
                 <td className="px-4 py-2 font-medium">{zone.name}</td>

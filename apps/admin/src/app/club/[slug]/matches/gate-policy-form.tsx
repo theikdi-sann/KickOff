@@ -52,11 +52,11 @@ export function GatePolicyForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-wrap items-end gap-3 rounded border bg-neutral-50 p-4"
+      className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4"
     >
       <div className="flex-1">
         <h2 className="text-sm font-medium">Gate Opening Policy</h2>
-        <p className="mt-0.5 text-xs text-neutral-600">
+        <p className="mt-0.5 text-xs text-slate-600">
           Gates open this many minutes before kickoff. New matches use it automatically.
         </p>
       </div>
@@ -79,7 +79,7 @@ export function GatePolicyForm({
       <button
         type="submit"
         disabled={loading}
-        className="rounded bg-black px-4 py-1.5 text-sm text-white disabled:opacity-50"
+        className="btn-primary"
       >
         {loading ? 'Saving...' : 'Save policy'}
       </button>

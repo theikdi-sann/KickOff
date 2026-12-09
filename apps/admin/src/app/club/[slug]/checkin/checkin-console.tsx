@@ -144,14 +144,14 @@ export function CheckinConsole({
   const hasAssignment = matchAssignments.length > 0;
 
   return (
-    <section className="space-y-4 rounded border p-4">
+    <section className="panel space-y-4 p-5">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
-          <label className="mb-1 block text-sm font-medium">Match</label>
+          <label className="label">Match</label>
           <select
             value={matchId}
             onChange={(e) => setMatchId(e.target.value)}
-            className="w-full rounded border px-3 py-2 text-sm"
+            className="input"
           >
             {matches.length === 0 && <option value="">No upcoming matches</option>}
             {matches.map((match) => (
@@ -163,11 +163,11 @@ export function CheckinConsole({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Gate</label>
+          <label className="label">Gate</label>
           <select
             value={gateId}
             onChange={(e) => setGateId(e.target.value)}
-            className="w-full rounded border px-3 py-2 text-sm"
+            className="input"
             disabled={availableGates.length === 0}
           >
             {availableGates.length === 0 && <option value="">No assigned gates</option>}
@@ -183,7 +183,7 @@ export function CheckinConsole({
       </div>
 
       {selectedMatch && !hasAssignment && (
-        <p className="rounded border border-amber-300 bg-amber-50 p-3 text-xs text-amber-800">
+        <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-800">
           You have no gate assignment for this match, so scanning is disabled. Ask a
           manager to assign you to a gate.
         </p>
@@ -191,7 +191,7 @@ export function CheckinConsole({
 
       <form onSubmit={handleScan} className="space-y-3">
         <div>
-          <label className="mb-1 block text-sm font-medium">Ticket QR token</label>
+          <label className="label">Ticket QR token</label>
           <input
             type="text"
             autoFocus
@@ -204,7 +204,7 @@ export function CheckinConsole({
         </div>
 
         {canOverride && (
-          <div className="space-y-2 rounded border bg-neutral-50 p-3">
+          <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
@@ -219,18 +219,18 @@ export function CheckinConsole({
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Override reason (required)"
-                className="w-full rounded border px-3 py-2 text-sm"
+                className="input"
               />
             )}
           </div>
         )}
 
-        {error && <p className="rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        {error && <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
         {result && (
           <div
-            className={`rounded border p-3 text-sm ${
-              resultStyles[result.result] ?? 'border-neutral-300 bg-neutral-50'
+            className={`rounded-xl border border-slate-200 p-3 text-sm ${
+              resultStyles[result.result] ?? 'border-neutral-300 bg-slate-50'
             }`}
           >
             <div className="font-semibold">
@@ -245,7 +245,7 @@ export function CheckinConsole({
         <button
           type="submit"
           disabled={loading || !matchId || !gateId}
-          className="rounded bg-black px-5 py-2 text-sm text-white disabled:opacity-50"
+          className="btn-primary"
         >
           {loading ? 'Scanning...' : 'Scan ticket'}
         </button>

@@ -87,20 +87,20 @@ export function BroadcastForm({ tenantId }: { tenantId: string }) {
   }
 
   return (
-    <form onSubmit={send} className="max-w-3xl space-y-4 rounded border p-4">
+    <form onSubmit={send} className="panel max-w-3xl space-y-5 p-5">
       <div>
-        <h2 className="text-lg font-medium">Send a push notification</h2>
-        <p className="text-sm text-neutral-600">
+        <h2 className="text-base font-semibold text-slate-900">Send a push notification</h2>
+        <p className="mt-1 text-sm text-slate-500">
           English and Thai are sent per device language. Only this club&apos;s devices receive it.
         </p>
       </div>
 
       <div>
-        <label className="mb-1 block text-sm font-medium">Audience</label>
+        <label className="label">Audience</label>
         <select
           value={audience}
           onChange={(e) => setAudience(e.target.value as 'FAN' | 'STAFF' | 'ALL')}
-          className="rounded border px-3 py-2 text-sm"
+          className="input max-w-xs"
         >
           <option value="FAN">Fans</option>
           <option value="STAFF">Club staff</option>
@@ -110,52 +110,52 @@ export function BroadcastForm({ tenantId }: { tenantId: string }) {
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="mb-1 block text-sm font-medium">Title (English)</label>
+          <label className="label">Title (English)</label>
           <input
             value={titleEn}
             onChange={(e) => setTitleEn(e.target.value)}
             maxLength={120}
-            className="w-full rounded border px-3 py-2"
+            className="input"
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium">Title (Thai)</label>
+          <label className="label">Title (Thai)</label>
           <input
             value={titleTh}
             onChange={(e) => setTitleTh(e.target.value)}
             maxLength={120}
-            className="w-full rounded border px-3 py-2"
+            className="input"
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium">Message (English)</label>
+          <label className="label">Message (English)</label>
           <textarea
             value={bodyEn}
             onChange={(e) => setBodyEn(e.target.value)}
             maxLength={500}
             rows={3}
-            className="w-full rounded border px-3 py-2"
+            className="input"
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium">Message (Thai)</label>
+          <label className="label">Message (Thai)</label>
           <textarea
             value={bodyTh}
             onChange={(e) => setBodyTh(e.target.value)}
             maxLength={500}
             rows={3}
-            className="w-full rounded border px-3 py-2"
+            className="input"
           />
         </div>
       </div>
 
-      {error && <p className="rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      {message && <p className="rounded bg-green-50 p-3 text-sm text-green-800">{message}</p>}
+      {error && <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {message && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{message}</p>}
 
       <button
         type="submit"
         disabled={loading}
-        className="rounded bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+        className="btn-primary"
       >
         {loading ? 'Sending…' : 'Send broadcast'}
       </button>

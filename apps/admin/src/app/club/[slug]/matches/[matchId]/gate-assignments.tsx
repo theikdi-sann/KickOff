@@ -117,9 +117,9 @@ export function GateAssignments({
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto rounded border">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b bg-neutral-50">
+      <div className="panel table-wrap">
+        <table className="table">
+          <thead >
             <tr>
               <th className="px-4 py-2 font-medium">Staff</th>
               <th className="px-4 py-2 font-medium">Gate</th>
@@ -127,7 +127,7 @@ export function GateAssignments({
               <th className="px-4 py-2 font-medium" />
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody >
             {assignments.map((assignment) => {
               const member = staffById.get(assignment.staffId);
               const gate = gateById.get(assignment.gateId);
@@ -136,13 +136,13 @@ export function GateAssignments({
                 <tr key={assignment.staffId}>
                   <td className="px-4 py-2">
                     <div className="font-medium">{member.name}</div>
-                    <div className="text-xs text-neutral-500">{member.email}</div>
+                    <div className="text-xs text-slate-500">{member.email}</div>
                   </td>
                   <td className="px-4 py-2">
                     {gate.code ? `${gate.code} — ` : ''}
                     {gate.name}
                   </td>
-                  <td className="px-4 py-2 text-neutral-600">{gate.zoneName ?? '—'}</td>
+                  <td className="px-4 py-2 text-slate-600">{gate.zoneName ?? '—'}</td>
                   <td className="px-4 py-2 text-right">
                     <button
                       type="button"
@@ -158,7 +158,7 @@ export function GateAssignments({
             })}
             {assignments.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-4 py-3 text-sm text-neutral-500">
+                <td colSpan={4} className="px-4 py-3 text-sm text-slate-500">
                   No staff assigned to gates for this match yet.
                 </td>
               </tr>
@@ -168,11 +168,11 @@ export function GateAssignments({
       </div>
 
       {gates.length === 0 ? (
-        <p className="rounded border bg-neutral-50 p-4 text-sm text-neutral-600">
+        <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
           This match has no venue gates. Add gates under Venues &amp; Gates first.
         </p>
       ) : availableStaff.length === 0 ? (
-        <p className="rounded border bg-neutral-50 p-4 text-sm text-neutral-600">
+        <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
           {staff.length === 0
             ? 'There are no active staff to assign.'
             : scanCapableStaff.length === 0
@@ -182,11 +182,11 @@ export function GateAssignments({
       ) : (
         <form onSubmit={handleAdd} className="flex flex-wrap items-end gap-3">
           <div>
-            <label className="mb-1 block text-xs font-medium text-neutral-600">Staff</label>
+            <label className="mb-1 block text-xs font-medium text-slate-600">Staff</label>
             <select
               value={staffId}
               onChange={(e) => setStaffId(e.target.value)}
-              className="rounded border px-3 py-2 text-sm"
+              className="input"
             >
               {availableStaff.map((member) => (
                 <option key={member.id} value={member.id}>
@@ -196,11 +196,11 @@ export function GateAssignments({
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-neutral-600">Gate</label>
+            <label className="mb-1 block text-xs font-medium text-slate-600">Gate</label>
             <select
               value={gateId}
               onChange={(e) => setGateId(e.target.value)}
-              className="rounded border px-3 py-2 text-sm"
+              className="input"
             >
               {gates.map((gate) => (
                 <option key={gate.id} value={gate.id}>

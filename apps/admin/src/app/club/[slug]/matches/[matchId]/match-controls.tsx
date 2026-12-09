@@ -56,7 +56,7 @@ export function MatchStatusButton({
               : 'Publish (Schedule)'}
       </button>
       {!canToggle && (
-        <p className="text-xs text-neutral-500">Only Draft and Scheduled can be toggled here.</p>
+        <p className="text-xs text-slate-500">Only Draft and Scheduled can be toggled here.</p>
       )}
       {error && <p className="text-xs text-red-600">{error}</p>}
     </div>
@@ -137,8 +137,8 @@ export function ZonePriceRow({
     <tr className="border-b">
       <td className="px-4 py-2 font-mono text-xs">{zone.code ?? '—'}</td>
       <td className="px-4 py-2 font-medium">{zone.name}</td>
-      <td className="px-4 py-2 text-xs text-neutral-600">{zone.zone_type}</td>
-      <td className="px-4 py-2 text-neutral-600">
+      <td className="px-4 py-2 text-xs text-slate-600">{zone.zone_type}</td>
+      <td className="px-4 py-2 text-slate-600">
         {zone.capacity?.toLocaleString() ?? '—'}
       </td>
       <td className="px-4 py-2">
@@ -156,11 +156,11 @@ export function ZonePriceRow({
             }}
             className="w-28 rounded border px-2 py-1 text-sm"
           />
-          <span className="text-xs text-neutral-500">{currency}</span>
+          <span className="text-xs text-slate-500">{currency}</span>
           <button
             type="submit"
             disabled={loading}
-            className="rounded border px-3 py-1 text-xs font-medium hover:bg-neutral-100 disabled:opacity-50"
+            className="rounded border px-3 py-1 text-xs font-medium hover:bg-slate-100 disabled:opacity-50"
           >
             {loading ? '...' : 'Save'}
           </button>

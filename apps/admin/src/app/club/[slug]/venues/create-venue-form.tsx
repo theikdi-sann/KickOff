@@ -87,19 +87,19 @@ export function CreateVenueForm({ tenantId }: { tenantId: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded border p-4">
-      <h2 className="text-lg font-medium">Add Venue</h2>
+    <form onSubmit={handleSubmit} className="panel space-y-4 p-5">
+      <h2 className="text-base font-semibold text-slate-900">Add Venue</h2>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div>
-          <label className="mb-1 block text-sm font-medium">Venue Name</label>
+          <label className="label">Venue Name</label>
           <input
             type="text"
             required
             placeholder="PAT Stadium"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded border px-3 py-2"
+            className="input"
           />
           {fieldErrors.name && (
             <p className="mt-1 text-xs text-red-600">{fieldErrors.name[0]}</p>
@@ -107,14 +107,14 @@ export function CreateVenueForm({ tenantId }: { tenantId: string }) {
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">City</label>
+          <label className="label">City</label>
           <input
             type="text"
             required
             placeholder="Bangkok"
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            className="w-full rounded border px-3 py-2"
+            className="input"
           />
           {fieldErrors.city && (
             <p className="mt-1 text-xs text-red-600">{fieldErrors.city[0]}</p>
@@ -122,14 +122,14 @@ export function CreateVenueForm({ tenantId }: { tenantId: string }) {
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Total Capacity</label>
+          <label className="label">Total Capacity</label>
           <input
             type="number"
             min={1}
             required
             value={capacity}
             onChange={(e) => setCapacity(e.target.value)}
-            className="w-full rounded border px-3 py-2"
+            className="input"
           />
           {fieldErrors.capacity && (
             <p className="mt-1 text-xs text-red-600">{fieldErrors.capacity[0]}</p>
@@ -138,17 +138,17 @@ export function CreateVenueForm({ tenantId }: { tenantId: string }) {
       </div>
 
       <div>
-        <label className="mb-1 block text-sm font-medium">Address (optional)</label>
+        <label className="label">Address (optional)</label>
         <input
           type="text"
           placeholder="Khlong Toei, Bangkok"
           value={address}
           onChange={(e) => setAddress(e.target.value)}
-          className="w-full rounded border px-3 py-2"
+          className="input"
         />
       </div>
 
-      <div className="space-y-2 rounded border bg-neutral-50 p-3 text-sm">
+      <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
         <label className="flex items-start gap-2">
           <input
             type="checkbox"
@@ -162,7 +162,7 @@ export function CreateVenueForm({ tenantId }: { tenantId: string }) {
           />
           <span>
             <span className="font-medium">Home venue</span>
-            <span className="mt-0.5 block text-xs text-neutral-600">
+            <span className="mt-0.5 block text-xs text-slate-600">
               You can have several home venues.
             </span>
           </span>
@@ -181,7 +181,7 @@ export function CreateVenueForm({ tenantId }: { tenantId: string }) {
           />
           <span>
             <span className="font-medium">Default home stadium</span>
-            <span className="mt-0.5 block text-xs text-neutral-600">
+            <span className="mt-0.5 block text-xs text-slate-600">
               Only one default is allowed. New home matches use it automatically;
               choosing this replaces the current default.
             </span>
@@ -189,13 +189,13 @@ export function CreateVenueForm({ tenantId }: { tenantId: string }) {
         </label>
       </div>
 
-      {error && <p className="rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      {successMsg && <p className="rounded bg-green-50 p-3 text-sm text-green-800">{successMsg}</p>}
+      {error && <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {successMsg && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{successMsg}</p>}
 
       <button
         type="submit"
         disabled={loading}
-        className="rounded bg-black px-5 py-2 text-sm text-white disabled:opacity-50"
+        className="btn-primary"
       >
         {loading ? 'Creating...' : 'Create Venue'}
       </button>

@@ -73,10 +73,10 @@ export default async function ClubCheckinPage({
     ]);
 
   return (
-    <main className="space-y-8">
+    <main className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Gate Check-In</h1>
-        <p className="text-sm text-neutral-600">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Gate Check-In</h1>
+        <p className="text-sm text-slate-500">
           Scan or paste a ticket QR token at {tenant.name}.
         </p>
       </div>
@@ -108,26 +108,26 @@ export default async function ClubCheckinPage({
       />
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">Recent scans</h2>
-        <div className="overflow-x-auto rounded border">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b bg-neutral-50">
+        <h2 className="text-base font-semibold text-slate-900">Recent scans</h2>
+        <div className="panel table-wrap">
+          <table className="table">
+            <thead >
               <tr>
                 <th className="px-4 py-2 font-medium">Result</th>
                 <th className="px-4 py-2 font-medium">Gate</th>
                 <th className="px-4 py-2 font-medium">Time</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody >
               {(recentScans ?? []).map((scan) => {
                 const gate = Array.isArray(scan.gate) ? scan.gate[0] : scan.gate;
                 return (
                   <tr key={scan.id}>
                     <td className="px-4 py-2 font-mono text-xs">{scan.scan_result}</td>
-                    <td className="px-4 py-2 text-neutral-600">
+                    <td className="px-4 py-2 text-slate-600">
                       {gate ? `${gate.code ?? ''} ${gate.name}`.trim() : '—'}
                     </td>
-                    <td className="px-4 py-2 text-neutral-600">
+                    <td className="px-4 py-2 text-slate-600">
                       {new Date(scan.scanned_at).toLocaleString()}
                     </td>
                   </tr>
@@ -135,7 +135,7 @@ export default async function ClubCheckinPage({
               })}
               {(recentScans ?? []).length === 0 && (
                 <tr>
-                  <td colSpan={3} className="px-4 py-3 text-sm text-neutral-500">
+                  <td colSpan={3} className="px-4 py-3 text-sm text-slate-500">
                     No scans yet.
                   </td>
                 </tr>

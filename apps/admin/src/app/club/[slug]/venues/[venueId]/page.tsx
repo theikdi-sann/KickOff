@@ -68,24 +68,24 @@ export default async function VenueDetailPage({
   }));
 
   return (
-    <main className="space-y-8">
+    <main className="space-y-6">
       <div>
-        <Link href={`/club/${slug}/venues`} className="text-xs text-neutral-500 hover:underline">
+        <Link href={`/club/${slug}/venues`} className="text-xs text-slate-500 hover:underline">
           ← Back to Venues
         </Link>
         <h1 className="mt-1 text-2xl font-semibold">{venue.name}</h1>
-        <p className="text-sm text-neutral-600">
+        <p className="text-sm text-slate-500">
           {venue.city ?? 'No city'} · Capacity {venue.capacity?.toLocaleString() ?? '—'}
         </p>
       </div>
 
       {/* Zones Section */}
       <section className="space-y-4">
-        <h2 className="text-lg font-medium">Zones ({zones.length})</h2>
+        <h2 className="text-base font-semibold text-slate-900">Zones ({zones.length})</h2>
         {canManageVenues && <CreateZoneForm tenantId={tenant.id} venueId={venue.id} />}
-        <div className="overflow-x-auto rounded border">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b bg-neutral-50">
+        <div className="panel table-wrap">
+          <table className="table">
+            <thead >
               <tr>
                 <th className="px-4 py-2 font-medium">Code</th>
                 <th className="px-4 py-2 font-medium">Name</th>
@@ -95,7 +95,7 @@ export default async function VenueDetailPage({
                 <th className="px-4 py-2 font-medium">Gates</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody >
               {zones.map((zone) => (
                 <tr key={zone.id}>
                   <td className="px-4 py-2 font-mono text-xs">{zone.code ?? '—'}</td>
@@ -110,7 +110,7 @@ export default async function VenueDetailPage({
               ))}
               {zones.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-3 text-sm text-neutral-500">
+                  <td colSpan={6} className="px-4 py-3 text-sm text-slate-500">
                     No zones yet.
                   </td>
                 </tr>
@@ -122,12 +122,12 @@ export default async function VenueDetailPage({
 
       {/* Seats Section */}
       <section className="space-y-4">
-        <h2 className="text-lg font-medium">Seat Inventory</h2>
+        <h2 className="text-base font-semibold text-slate-900">Seat Inventory</h2>
         {canManageVenues && (
           <SeatManager tenantId={tenant.id} zones={seatZoneOptions} />
         )}
         {!canManageVenues && (
-          <p className="rounded border bg-neutral-50 p-3 text-sm text-neutral-600">
+          <p className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">
             Seat inventory is managed by staff with MANAGE_VENUES.
           </p>
         )}
@@ -135,25 +135,25 @@ export default async function VenueDetailPage({
 
       {/* Gates Section */}
       <section className="space-y-4">
-        <h2 className="text-lg font-medium">Entry Gates ({gates.length})</h2>
+        <h2 className="text-base font-semibold text-slate-900">Entry Gates ({gates.length})</h2>
         {canManageGates &&
           (zoneOptions.length > 0 ? (
             <CreateGateForm tenantId={tenant.id} zones={zoneOptions} />
           ) : (
-            <p className="rounded border bg-neutral-50 p-3 text-sm text-neutral-600">
+            <p className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">
               Create a zone before adding entry gates.
             </p>
           ))}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {gates.map((gate) => (
-            <div key={gate.id} className="rounded border p-3">
-              <div className="font-mono text-xs text-neutral-500">{gate.code ?? '—'}</div>
+            <div key={gate.id} className="rounded-xl border border-slate-200 p-3">
+              <div className="font-mono text-xs text-slate-500">{gate.code ?? '—'}</div>
               <div className="font-medium">{gate.name}</div>
-              <div className="text-xs text-neutral-500">{gate.zoneName}</div>
+              <div className="text-xs text-slate-500">{gate.zoneName}</div>
             </div>
           ))}
           {gates.length === 0 && (
-            <p className="text-sm text-neutral-500">No gates yet.</p>
+            <p className="text-sm text-slate-500">No gates yet.</p>
           )}
         </div>
       </section>

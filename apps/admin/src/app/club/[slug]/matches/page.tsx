@@ -49,10 +49,10 @@ export default async function ClubMatchesPage({
     null;
 
   return (
-    <main className="space-y-8">
+    <main className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Matches</h1>
-        <p className="text-sm text-neutral-600">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Matches</h1>
+        <p className="text-sm text-slate-500">
           Schedule fixtures, configure zone pricing, and publish tickets for {tenant.name}.
         </p>
       </div>
@@ -70,7 +70,7 @@ export default async function ClubMatchesPage({
           gateOpenOffsetMinutes={tenant.gate_open_offset_minutes}
         />
       ) : (
-        <p className="rounded border bg-neutral-50 p-4 text-sm text-neutral-600">
+        <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
           Create a venue first under{' '}
           <Link href={`/club/${slug}/venues`} className="font-medium underline">
             Venues &amp; Gates
@@ -80,10 +80,10 @@ export default async function ClubMatchesPage({
       )}
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">Fixtures ({matches?.length ?? 0})</h2>
-        <div className="overflow-x-auto rounded border">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b bg-neutral-50">
+        <h2 className="text-base font-semibold text-slate-900">Fixtures ({matches?.length ?? 0})</h2>
+        <div className="panel table-wrap">
+          <table className="table">
+            <thead >
               <tr>
                 <th className="px-4 py-2 font-medium">Opponent</th>
                 <th className="px-4 py-2 font-medium">Competition</th>
@@ -93,7 +93,7 @@ export default async function ClubMatchesPage({
                 <th className="px-4 py-2 font-medium" />
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody >
               {(matches ?? []).map((match) => {
                 const venueName = Array.isArray(match.venue)
                   ? match.venue[0]?.name
@@ -105,21 +105,21 @@ export default async function ClubMatchesPage({
                       <div className="font-medium">
                         {match.is_home_game ? 'vs' : '@'} {match.opponent}
                       </div>
-                      <div className="font-mono text-xs text-neutral-500">
+                      <div className="font-mono text-xs text-slate-500">
                         {match.opponent_short}
                       </div>
                     </td>
-                    <td className="px-4 py-2 text-neutral-600">
+                    <td className="px-4 py-2 text-slate-600">
                       {match.competition} · {match.season}
                     </td>
-                    <td className="px-4 py-2 text-neutral-600">
+                    <td className="px-4 py-2 text-slate-600">
                       {match.is_home_game ? (venueName ?? '—') : 'Away'}
                     </td>
-                    <td className="px-4 py-2 text-neutral-600">
+                    <td className="px-4 py-2 text-slate-600">
                       {new Date(match.kick_off_at).toLocaleString()}
                     </td>
                     <td className="px-4 py-2">
-                      <span className="rounded bg-neutral-100 px-2 py-0.5 text-xs font-medium">
+                      <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium">
                         {match.status}
                       </span>
                     </td>

@@ -106,20 +106,20 @@ export default async function MatchDetailPage({
   });
 
   return (
-    <main className="space-y-8">
+    <main className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Link href={`/club/${slug}/matches`} className="text-xs text-neutral-500 hover:underline">
+          <Link href={`/club/${slug}/matches`} className="text-xs text-slate-500 hover:underline">
             ← Back to Matches
           </Link>
           <h1 className="mt-1 text-2xl font-semibold">
             {match.is_home_game ? 'vs' : '@'} {match.opponent}
           </h1>
-          <p className="text-sm text-neutral-600">
+          <p className="text-sm text-slate-500">
             {match.competition} · {match.season} · {venueName ?? 'No venue'} ·{' '}
             {new Date(match.kick_off_at).toLocaleString()}
           </p>
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-xs text-slate-500">
             {match.gates_open_at
               ? `Gates open ${new Date(match.gates_open_at).toLocaleString()}`
               : 'Gates open time not set'}
@@ -132,20 +132,20 @@ export default async function MatchDetailPage({
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">Zone Pricing</h2>
+        <h2 className="text-base font-semibold text-slate-900">Zone Pricing</h2>
         {!match.venue_id ? (
-          <p className="rounded border bg-neutral-50 p-4 text-sm text-neutral-600">
+          <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
             No venue is set for this match, so there are no zones to price. Edit the
             match or create an away venue under Venues &amp; Gates.
           </p>
         ) : (zones ?? []).length === 0 ? (
-          <p className="rounded border bg-neutral-50 p-4 text-sm text-neutral-600">
+          <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
             This venue has no zones yet. Add zones under Venues &amp; Gates first.
           </p>
         ) : (
-          <div className="overflow-x-auto rounded border">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b bg-neutral-50">
+          <div className="panel table-wrap">
+            <table className="table">
+              <thead >
                 <tr>
                   <th className="px-4 py-2 font-medium">Code</th>
                   <th className="px-4 py-2 font-medium">Zone</th>
@@ -173,13 +173,13 @@ export default async function MatchDetailPage({
 
       <section className="space-y-3">
         <div>
-          <h2 className="text-lg font-medium">Gate Assignments</h2>
-          <p className="text-sm text-neutral-600">
+          <h2 className="text-base font-semibold text-slate-900">Gate Assignments</h2>
+          <p className="text-sm text-slate-500">
             Check-in staff can only scan at gates they are assigned to for this match.
           </p>
         </div>
         {!match.venue_id ? (
-          <p className="rounded border bg-neutral-50 p-4 text-sm text-neutral-600">
+          <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
             No venue is set for this match, so there are no gates to assign.
           </p>
         ) : (

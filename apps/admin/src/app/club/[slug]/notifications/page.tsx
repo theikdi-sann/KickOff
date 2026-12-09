@@ -35,11 +35,11 @@ export default async function ClubNotificationsPage({
   return (
     <main className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Push notifications</h1>
-        <p className="text-sm text-neutral-600">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Push notifications</h1>
+        <p className="text-sm text-slate-500">
           Send a broadcast to {tenant.name}. Only this club&apos;s devices receive it.
         </p>
-        <p className="mt-1 text-xs text-neutral-500">
+        <p className="mt-1 text-xs text-slate-500">
           {count ?? 0} active device{(count ?? 0) === 1 ? '' : 's'}
         </p>
       </div>

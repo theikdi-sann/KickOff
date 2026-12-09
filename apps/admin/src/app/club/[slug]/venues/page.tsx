@@ -52,10 +52,10 @@ export default async function ClubVenuesPage({
   }
 
   return (
-    <main className="space-y-8">
+    <main className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Venues &amp; Gates</h1>
-        <p className="text-sm text-neutral-600">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Venues &amp; Gates</h1>
+        <p className="text-sm text-slate-500">
           Manage stadiums, seating zones, and entry gates for {tenant.name}.
         </p>
       </div>
@@ -63,7 +63,7 @@ export default async function ClubVenuesPage({
       {canManageVenues && <CreateVenueForm tenantId={tenant.id} />}
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">Stadiums ({venues?.length ?? 0})</h2>
+        <h2 className="text-base font-semibold text-slate-900">Stadiums ({venues?.length ?? 0})</h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {(venues ?? []).map((venue) => {
             const zoneCount = venue.zones[0]?.count ?? 0;
@@ -73,7 +73,7 @@ export default async function ClubVenuesPage({
               <Link
                 key={venue.id}
                 href={`/club/${slug}/venues/${venue.id}`}
-                className="block rounded border p-4 transition-colors hover:bg-neutral-50"
+                className="block panel p-5 transition-colors hover:bg-slate-50"
               >
                 <div className="flex items-start justify-between">
                   <div>
@@ -90,15 +90,15 @@ export default async function ClubVenuesPage({
                         </span>
                       )}
                     </div>
-                    <div className="text-xs text-neutral-500">
+                    <div className="text-xs text-slate-500">
                       {venue.city ?? 'No city'} · Capacity {venue.capacity?.toLocaleString() ?? '—'}
                     </div>
                   </div>
-                  <span className="text-xs font-medium text-neutral-600">Manage →</span>
+                  <span className="text-xs font-medium text-slate-600">Manage →</span>
                 </div>
-                <div className="mt-3 flex gap-3 text-xs text-neutral-600">
-                  <span className="rounded bg-neutral-100 px-2 py-0.5">{zoneCount} Zones</span>
-                  <span className="rounded bg-neutral-100 px-2 py-0.5">{gateCount} Gates</span>
+                <div className="mt-3 flex gap-3 text-xs text-slate-600">
+                  <span className="rounded bg-slate-100 px-2 py-0.5">{zoneCount} Zones</span>
+                  <span className="rounded bg-slate-100 px-2 py-0.5">{gateCount} Gates</span>
                 </div>
               </Link>
             );

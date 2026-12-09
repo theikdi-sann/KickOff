@@ -72,7 +72,7 @@ export function ConnectStripeForm({ tenantId, ready }: { tenantId: string; ready
       </button>
       {message ? <p className="text-sm text-green-700">{message}</p> : null}
       {error ? <p className="text-sm text-red-700">{error}</p> : null}
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-slate-500">
         Onboarding opens Stripe&apos;s hosted flow in this tab. The club can finish KYC and
         bank details there.
       </p>

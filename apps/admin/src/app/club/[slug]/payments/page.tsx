@@ -43,8 +43,8 @@ export default async function ClubPaymentsPage({
   return (
     <main className="max-w-3xl space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold">Payments</h1>
-        <p className="text-sm text-neutral-600">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Payments</h1>
+        <p className="text-sm text-slate-500">
           Connect {tenant.name} to Stripe. Ticket sales settle directly into the club&apos;s
           Stripe account.
         </p>
@@ -59,8 +59,8 @@ export default async function ClubPaymentsPage({
       ) : null}
 
       <section className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <div className="rounded border p-4">
-          <div className="text-xs text-neutral-500">Charges</div>
+        <div className="panel p-5">
+          <div className="text-xs text-slate-500">Charges</div>
           <span
             className={`mt-1 inline-block rounded px-2 py-0.5 text-xs font-medium ${statusBadge(
               ready,
@@ -69,8 +69,8 @@ export default async function ClubPaymentsPage({
             {ready ? 'ENABLED' : 'NOT READY'}
           </span>
         </div>
-        <div className="rounded border p-4">
-          <div className="text-xs text-neutral-500">Payouts</div>
+        <div className="panel p-5">
+          <div className="text-xs text-slate-500">Payouts</div>
           <span
             className={`mt-1 inline-block rounded px-2 py-0.5 text-xs font-medium ${statusBadge(
               Boolean(tenant.stripe_payouts_enabled),
@@ -79,21 +79,21 @@ export default async function ClubPaymentsPage({
             {tenant.stripe_payouts_enabled ? 'ENABLED' : 'PENDING'}
           </span>
         </div>
-        <div className="rounded border p-4">
-          <div className="text-xs text-neutral-500">Details</div>
+        <div className="panel p-5">
+          <div className="text-xs text-slate-500">Details</div>
           <div className="mt-1 text-sm font-medium">
             {tenant.stripe_details_submitted ? 'Submitted' : 'Incomplete'}
           </div>
         </div>
-        <div className="rounded border p-4">
-          <div className="text-xs text-neutral-500">Platform fee</div>
+        <div className="panel p-5">
+          <div className="text-xs text-slate-500">Platform fee</div>
           <div className="mt-1 text-sm font-medium">{tenant.application_fee_bps} bps</div>
         </div>
       </section>
 
       <section className="space-y-3 rounded border p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-medium">Stripe account</h2>
+          <h2 className="text-base font-semibold text-slate-900">Stripe account</h2>
           {connected ? (
             <a
               href="https://dashboard.stripe.com/"
@@ -108,15 +108,15 @@ export default async function ClubPaymentsPage({
         {connected ? (
           <dl className="grid gap-2 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-xs text-neutral-500">Account ID</dt>
+              <dt className="text-xs text-slate-500">Account ID</dt>
               <dd className="font-mono text-xs">{tenant.stripe_account_id}</dd>
             </div>
             <div>
-              <dt className="text-xs text-neutral-500">Type</dt>
+              <dt className="text-xs text-slate-500">Type</dt>
               <dd className="uppercase">{tenant.stripe_account_type ?? 'standard'}</dd>
             </div>
             <div>
-              <dt className="text-xs text-neutral-500">Onboarded</dt>
+              <dt className="text-xs text-slate-500">Onboarded</dt>
               <dd>
                 {tenant.stripe_onboarded_at
                   ? new Date(tenant.stripe_onboarded_at).toLocaleString()
@@ -124,12 +124,12 @@ export default async function ClubPaymentsPage({
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-neutral-500">Currency</dt>
+              <dt className="text-xs text-slate-500">Currency</dt>
               <dd>{tenant.currency}</dd>
             </div>
           </dl>
         ) : (
-          <p className="text-sm text-neutral-600">
+          <p className="text-sm text-slate-500">
             This club has not connected Stripe yet. Fans cannot pay until charges are enabled.
           </p>
         )}
@@ -137,8 +137,8 @@ export default async function ClubPaymentsPage({
         <ConnectStripeForm tenantId={tenant.id} ready={ready} />
       </section>
 
-      <section className="rounded border p-5 text-sm text-neutral-600">
-        <h2 className="text-lg font-medium text-neutral-900">Money &amp; refunds</h2>
+      <section className="rounded border p-5 text-sm text-slate-600">
+        <h2 className="text-lg font-medium text-slate-900">Money &amp; refunds</h2>
         <p className="mt-2">
           Sales are direct charges on the club&apos;s Stripe account. The club sees gross
           sales, fees, refunds and payouts in its own Stripe dashboard. Refunds issued from

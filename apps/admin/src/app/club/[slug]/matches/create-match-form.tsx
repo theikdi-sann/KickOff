@@ -140,19 +140,19 @@ export function CreateMatchForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded border p-4">
-      <h2 className="text-lg font-medium">Schedule Match</h2>
+    <form onSubmit={handleSubmit} className="panel space-y-4 p-5">
+      <h2 className="text-base font-semibold text-slate-900">Schedule Match</h2>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
-          <label className="mb-1 block text-sm font-medium">Competition</label>
+          <label className="label">Competition</label>
           <input
             type="text"
             required
             placeholder="Thai League 1"
             value={competition}
             onChange={(e) => setCompetition(e.target.value)}
-            className="w-full rounded border px-3 py-2 text-sm"
+            className="input"
           />
           {fieldErrors.competition && (
             <p className="mt-1 text-xs text-red-600">{fieldErrors.competition[0]}</p>
@@ -160,14 +160,14 @@ export function CreateMatchForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Season</label>
+          <label className="label">Season</label>
           <input
             type="text"
             required
             placeholder="2026"
             value={season}
             onChange={(e) => setSeason(e.target.value)}
-            className="w-full rounded border px-3 py-2 text-sm"
+            className="input"
           />
           {fieldErrors.season && (
             <p className="mt-1 text-xs text-red-600">{fieldErrors.season[0]}</p>
@@ -175,14 +175,14 @@ export function CreateMatchForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Opponent</label>
+          <label className="label">Opponent</label>
           <input
             type="text"
             required
             placeholder="Buriram United"
             value={opponent}
             onChange={(e) => setOpponent(e.target.value)}
-            className="w-full rounded border px-3 py-2 text-sm"
+            className="input"
           />
           {fieldErrors.opponent && (
             <p className="mt-1 text-xs text-red-600">{fieldErrors.opponent[0]}</p>
@@ -190,7 +190,7 @@ export function CreateMatchForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Opponent Short Name</label>
+          <label className="label">Opponent Short Name</label>
           <input
             type="text"
             required
@@ -205,13 +205,13 @@ export function CreateMatchForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Opponent Logo URL</label>
+          <label className="label">Opponent Logo URL</label>
           <input
             type="url"
             placeholder="https://example.com/logo.png"
             value={opponentLogoUrl}
             onChange={(e) => setOpponentLogoUrl(e.target.value)}
-            className="w-full rounded border px-3 py-2 text-sm"
+            className="input"
           />
           {fieldErrors.opponentLogoUrl && (
             <p className="mt-1 text-xs text-red-600">{fieldErrors.opponentLogoUrl[0]}</p>
@@ -219,7 +219,7 @@ export function CreateMatchForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Home / Away</label>
+          <label className="label">Home / Away</label>
           <select
             value={isHomeGame ? 'HOME' : 'AWAY'}
             onChange={(e) => {
@@ -228,7 +228,7 @@ export function CreateMatchForm({
               // Home matches default to the club's home stadium.
               setVenueId(nextHome ? (homeVenueId ?? venues[0]?.id ?? '') : '');
             }}
-            className="w-full rounded border px-3 py-2 text-sm"
+            className="input"
           >
             <option value="HOME">Home</option>
             <option value="AWAY">Away</option>
@@ -239,19 +239,19 @@ export function CreateMatchForm({
               pick a venue manually.
             </p>
           )}
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-xs text-slate-500">
             Away venues can be stored as normal venues under Venues &amp; Gates,
             then priced per zone like home games.
           </p>
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Venue</label>
+          <label className="label">Venue</label>
           <select
             required={isHomeGame}
             value={venueId}
             onChange={(e) => setVenueId(e.target.value)}
-            className="w-full rounded border px-3 py-2 text-sm"
+            className="input"
           >
             <option value="" disabled={isHomeGame}>
               {isHomeGame ? 'Select venue' : 'No venue yet'}
@@ -268,7 +268,7 @@ export function CreateMatchForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Kickoff Date &amp; Time</label>
+          <label className="label">Kickoff Date &amp; Time</label>
           <input
             type="datetime-local"
             required
@@ -281,12 +281,12 @@ export function CreateMatchForm({
                 setSalesCloseAt(shiftMinutesLocal(value, -gateOpenOffsetMinutes));
               }
             }}
-            className="w-full rounded border px-3 py-2 text-sm"
+            className="input"
           />
           {fieldErrors.kickoffAt && (
             <p className="mt-1 text-xs text-red-600">{fieldErrors.kickoffAt[0]}</p>
           )}
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-xs text-slate-500">
             {computedGatesOpenAt
               ? `Gates open ${computedGatesOpenAt} (${gateOpenOffsetMinutes} min before kickoff, from the club policy).`
               : 'Gates open time will be derived from the club gate policy.'}
@@ -294,42 +294,42 @@ export function CreateMatchForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Ticket Sales Open</label>
+          <label className="label">Ticket Sales Open</label>
           <input
             type="datetime-local"
             max={salesOpenMax}
             value={salesOpenAt}
             onChange={(e) => setSalesOpenAt(e.target.value)}
-            className="w-full rounded border px-3 py-2 text-sm"
+            className="input"
           />
           {fieldErrors.salesOpenAt && (
             <p className="mt-1 text-xs text-red-600">{fieldErrors.salesOpenAt[0]}</p>
           )}
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-xs text-slate-500">
             Must be before sales close and kickoff.
           </p>
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Ticket Sales Close</label>
+          <label className="label">Ticket Sales Close</label>
           <input
             type="datetime-local"
             min={salesCloseMin}
             max={kickoffAt || undefined}
             value={salesCloseAt}
             onChange={(e) => setSalesCloseAt(e.target.value)}
-            className="w-full rounded border px-3 py-2 text-sm"
+            className="input"
           />
           {fieldErrors.salesCloseAt && (
             <p className="mt-1 text-xs text-red-600">{fieldErrors.salesCloseAt[0]}</p>
           )}
           <div className="mt-1 flex items-center gap-2">
-            <p className="text-xs text-neutral-500">On or before kickoff.</p>
+            <p className="text-xs text-slate-500">On or before kickoff.</p>
             {suggestedSalesCloseAt && (
               <button
                 type="button"
                 onClick={() => setSalesCloseAt(suggestedSalesCloseAt)}
-                className="text-xs font-medium text-neutral-700 underline"
+                className="text-xs font-medium text-slate-700 underline"
               >
                 Use gates-open time
               </button>
@@ -338,11 +338,11 @@ export function CreateMatchForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Status</label>
+          <label className="label">Status</label>
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value)}
-            className="w-full rounded border px-3 py-2 text-sm"
+            className="input"
           >
             {MatchStatusSchema.options.map((option) => (
               <option key={option} value={option}>
@@ -356,12 +356,12 @@ export function CreateMatchForm({
         </div>
       </div>
 
-      {error && <p className="rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
       <button
         type="submit"
         disabled={loading || (isHomeGame && venues.length === 0)}
-        className="rounded bg-black px-5 py-2 text-sm text-white disabled:opacity-50"
+        className="btn-primary"
       >
         {loading ? 'Creating...' : 'Create Match'}
       </button>

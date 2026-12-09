@@ -70,7 +70,7 @@ export function CreateZoneForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3 rounded border p-4">
+    <form onSubmit={handleSubmit} className="panel space-y-3 p-5">
       <h3 className="font-medium">Add Zone</h3>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
         <input
@@ -79,7 +79,7 @@ export function CreateZoneForm({
           placeholder="Zone Name (e.g. Zone A)"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="rounded border px-3 py-2 text-sm"
+          className="input"
         />
         <input
           type="text"
@@ -87,12 +87,12 @@ export function CreateZoneForm({
           placeholder="Code (e.g. ZA)"
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase())}
-          className="rounded border px-3 py-2 text-sm font-mono"
+          className="input font-mono text-sm"
         />
         <select
           value={zoneType}
           onChange={(e) => setZoneType(e.target.value as 'SEATED' | 'GENERAL_ADMISSION')}
-          className="rounded border px-3 py-2 text-sm"
+          className="input"
         >
           <option value="SEATED">Seated</option>
           <option value="GENERAL_ADMISSION">General Admission</option>
@@ -104,14 +104,14 @@ export function CreateZoneForm({
           placeholder="Capacity"
           value={capacity}
           onChange={(e) => setCapacity(e.target.value)}
-          className="rounded border px-3 py-2 text-sm"
+          className="input"
         />
       </div>
       {error && <p className="text-xs text-red-600">{error}</p>}
       <button
         type="submit"
         disabled={loading}
-        className="rounded bg-black px-4 py-1.5 text-sm text-white disabled:opacity-50"
+        className="btn-primary"
       >
         {loading ? 'Adding...' : 'Add Zone'}
       </button>
@@ -173,14 +173,14 @@ export function CreateGateForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3 rounded border p-4">
+    <form onSubmit={handleSubmit} className="panel space-y-3 p-5">
       <h3 className="font-medium">Add Entry Gate</h3>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <select
           value={zoneId}
           onChange={(e) => setZoneId(e.target.value)}
           required
-          className="rounded border px-3 py-2 text-sm"
+          className="input"
         >
           <option value="" disabled>
             Select zone
@@ -197,7 +197,7 @@ export function CreateGateForm({
           placeholder="Gate Name (e.g. North Gate 1)"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="rounded border px-3 py-2 text-sm"
+          className="input"
         />
         <input
           type="text"
@@ -205,14 +205,14 @@ export function CreateGateForm({
           placeholder="Code (e.g. G-N1)"
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase())}
-          className="rounded border px-3 py-2 text-sm font-mono"
+          className="input font-mono text-sm"
         />
       </div>
       {error && <p className="text-xs text-red-600">{error}</p>}
       <button
         type="submit"
         disabled={loading}
-        className="rounded bg-black px-4 py-1.5 text-sm text-white disabled:opacity-50"
+        className="btn-primary"
       >
         {loading ? 'Adding...' : 'Add Gate'}
       </button>
