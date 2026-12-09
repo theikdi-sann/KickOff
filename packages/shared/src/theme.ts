@@ -129,3 +129,171 @@ export const typography = {
   bodyMedium: 'Inter_500Medium',
   bodyBold: 'Inter_700Bold',
 } as const;
+
+// ============================================================================
+// DESIGN TOKENS AND PER-CLUB THEME
+// ============================================================================
+// The product has two layers:
+//
+//   1. neutral surfaces and typography shared by every screen
+//   2. one accent colour owned by the club (from the database)
+//
+// `createClubTheme` derives the hover/soft/gradient shades and picks readable
+// text, so callers only ever pass a single hex value.
+
+export const designTokens = {
+  canvas: '#F1F5F9',
+  surface: '#FFFFFF',
+  surfaceAlt: '#F8FAFC',
+  ink: '#0F172A',
+  inkSoft: '#475569',
+  muted: '#64748B',
+  border: '#E2E8F0',
+  borderStrong: '#CBD5E1',
+  sidebar: '#0F172A',
+  sidebarAlt: '#151E32',
+  sidebarText: '#CBD5E1',
+  sidebarMuted: '#94A3B8',
+  success: '#047857',
+  warning: '#B45309',
+  danger: '#B91C1C',
+  info: '#0369A1',
+} as const;
+
+/** Used when a club has no colour or the stored value is invalid. */
+export const DEFAULT_CLUB_PRIMARY = '#0B6B3A';
+
+export interface ClubTheme {
+  primary: string;
+  primaryStrong: string;
+  primaryDeep: string;
+  primaryBright: string;
+  primarySoft: string;
+  primaryTint: string;
+  onPrimary: '#FFFFFF' | '#0F172A';
+  ring: string;
+  gradientFrom: string;
+  gradientTo: string;
+}
+
+/** Accepts `#abc`, `#aabbcc`, or a bare hex string. */
+export function normalizeHexColor(input: string | null | undefined): string | null {
+  if (!input) return null;
+
+  let value = input.trim();
+  if (!value.startsWith('#')) value = `#${value}`;
+
+  if (/^#[0-9a-fA-F]{3}$/.test(value)) {
+    value = `#${value
+      .slice(1)
+      .split('')
+      .map((char) => `${char}${char}`)
+      .join('')}`;
+  }
+
+  return /^#[0-9a-fA-F]{6}$/.test(value) ? value.toUpperCase() : null;
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '');
+  return [
+    parseInt(clean.slice(0, 2), 16),
+    parseInt(clean.slice(2, 4), 16),
+    parseInt(clean.slice(4, 6), 16),
+  ];
+}
+
+function rgbToHex(red: number, green: number, blue: number): string {
+  const toHex = (value: number) =>
+    Math.min(255, Math.max(0, Math.round(value))).toString(16).padStart(2, '0');
+  return `#${toHex(red)}${toHex(green)}${toHex(blue)}`.toUpperCase();
+}
+
+/** Mixes `base` toward `target`; amount is clamped to 0..1. */
+export function mixHex(base: string, target: string, amount: number): string {
+  const from = normalizeHexColor(base) ?? DEFAULT_CLUB_PRIMARY;
+  const to = normalizeHexColor(target) ?? '#000000';
+  const weight = Math.min(1, Math.max(0, amount));
+
+  const [fromR, fromG, fromB] = hexToRgb(from);
+  const [toR, toG, toB] = hexToRgb(to);
+
+  return rgbToHex(
+    fromR + (toR - fromR) * weight,
+    fromG + (toG - fromG) * weight,
+    fromB + (toB - fromB) * weight,
+  );
+}
+
+function channel(value: number): number {
+  const c = value / 255;
+  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
+export function relativeLuminance(input: string): number {
+  const hex = normalizeHexColor(input) ?? DEFAULT_CLUB_PRIMARY;
+  const [red, green, blue] = hexToRgb(hex);
+  return 0.2126 * channel(red) + 0.7152 * channel(green) + 0.0722 * channel(blue);
+}
+
+export function contrastRatio(first: string, second: string): number {
+  const firstLuminance = relativeLuminance(first);
+  const secondLuminance = relativeLuminance(second);
+  const light = Math.max(firstLuminance, secondLuminance);
+  const dark = Math.min(firstLuminance, secondLuminance);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+export function withAlpha(input: string, alpha: number): string {
+  const hex = normalizeHexColor(input) ?? DEFAULT_CLUB_PRIMARY;
+  const [red, green, blue] = hexToRgb(hex);
+  return `rgba(${red}, ${green}, ${blue}, ${Math.min(1, Math.max(0, alpha))})`;
+}
+
+/** Picks white or ink for the highest contrast on the club colour. */
+export function readableInkOn(background: string): '#FFFFFF' | '#0F172A' {
+  const white = contrastRatio('#FFFFFF', background);
+  const ink = contrastRatio(designTokens.ink, background);
+  return white >= ink ? '#FFFFFF' : '#0F172A';
+}
+
+export function createClubTheme(primaryInput?: string | null): ClubTheme {
+  const primary = normalizeHexColor(primaryInput) ?? DEFAULT_CLUB_PRIMARY;
+
+  return {
+    primary,
+    primaryStrong: mixHex(primary, '#000000', 0.18),
+    primaryDeep: mixHex(primary, '#000000', 0.36),
+    primaryBright: mixHex(primary, '#FFFFFF', 0.16),
+    primarySoft: mixHex(primary, '#FFFFFF', 0.88),
+    primaryTint: mixHex(primary, '#FFFFFF', 0.94),
+    onPrimary: readableInkOn(primary),
+    ring: withAlpha(primary, 0.28),
+    gradientFrom: mixHex(primary, '#FFFFFF', 0.08),
+    gradientTo: mixHex(primary, '#000000', 0.42),
+  };
+}
+
+/** Platform-wide accent, used where no club is selected. */
+export const platformTheme = createClubTheme('#059669');
+
+/**
+ * CSS custom properties for the admin console. Applied on a club layout
+ * wrapper, so every Tailwind `pitch` utility inside inherits the club colour.
+ */
+export function clubCssVariables(theme: ClubTheme): Record<string, string> {
+  return {
+    '--brand-primary': theme.primary,
+    '--brand-primary-bright': theme.primaryBright,
+    '--brand-primary-dark': theme.primaryStrong,
+    '--brand-primary-deep': theme.primaryDeep,
+    '--brand-soft-green': theme.primarySoft,
+    '--brand-on-primary': theme.onPrimary,
+    '--brand-club-ring': theme.ring,
+  };
+}
+
+export function clubCssVariablesFor(primaryInput?: string | null): Record<string, string> {
+  return clubCssVariables(createClubTheme(primaryInput));
+}
+
