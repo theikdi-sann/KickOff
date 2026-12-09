@@ -83,7 +83,45 @@ isOneToOne: false
           }
         },"public": {
           Tables: {
-            "capabilities": {
+            "app_builds": {
+                  Row: {
+                    "apk_url": string | null,"app_id": string | null,"created_at": string,"eas_build_id": string | null,"error_message": string | null,"finished_at": string | null,"id": string,"platform": string,"requested_by": string | null,"started_at": string | null,"status": Database["public"]['Enums']["app_build_status"],"tenant_id": string,"updated_at": string,"version": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "apk_url"?: string | null,"app_id"?: string | null,"created_at"?: string,"eas_build_id"?: string | null,"error_message"?: string | null,"finished_at"?: string | null,"id"?: string,"platform"?: string,"requested_by"?: string | null,"started_at"?: string | null,"status"?: Database["public"]['Enums']["app_build_status"],"tenant_id": string,"updated_at"?: string,"version"?: string | null
+                  }
+                  Update: {
+                    "apk_url"?: string | null,"app_id"?: string | null,"created_at"?: string,"eas_build_id"?: string | null,"error_message"?: string | null,"finished_at"?: string | null,"id"?: string,"platform"?: string,"requested_by"?: string | null,"started_at"?: string | null,"status"?: Database["public"]['Enums']["app_build_status"],"tenant_id"?: string,"updated_at"?: string,"version"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "app_builds_app_id_fkey"
+      columns: ["app_id"]
+isOneToOne: false
+      referencedRelation: "tenant_apps"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "app_builds_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "app_builds_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "public_tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "app_builds_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"capabilities": {
                   Row: {
                     "capability_code": Database["public"]['Enums']["capability_code"],"capability_name": string | null,"created_at": string,"description": string | null,"id": string,"is_active": boolean,"updated_at": string
                   }
@@ -96,6 +134,38 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"devices": {
+                  Row: {
+                    "app_version": string | null,"created_at": string,"expo_push_token": string,"id": string,"is_active": boolean,"last_seen_at": string,"platform": string,"profile_id": string,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "app_version"?: string | null,"created_at"?: string,"expo_push_token": string,"id"?: string,"is_active"?: boolean,"last_seen_at"?: string,"platform"?: string,"profile_id": string,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "app_version"?: string | null,"created_at"?: string,"expo_push_token"?: string,"id"?: string,"is_active"?: boolean,"last_seen_at"?: string,"platform"?: string,"profile_id"?: string,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "devices_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "devices_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "public_tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "devices_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"fans": {
                   Row: {
@@ -435,6 +505,32 @@ isOneToOne: false
       referencedColumns: ["tenant_id","id"]
     }
                   ]
+                },"tenant_apps": {
+                  Row: {
+                    "adaptive_background": string,"adaptive_icon_url": string | null,"app_name": string,"created_at": string,"eas_profile": string,"firebase_config_url": string | null,"icon_url": string | null,"id": string,"is_enabled": boolean,"package_name": string,"primary_color": string,"scheme": string,"splash_background": string,"splash_url": string | null,"tenant_id": string,"updated_at": string,"version": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "adaptive_background"?: string,"adaptive_icon_url"?: string | null,"app_name": string,"created_at"?: string,"eas_profile": string,"firebase_config_url"?: string | null,"icon_url"?: string | null,"id"?: string,"is_enabled"?: boolean,"package_name": string,"primary_color"?: string,"scheme": string,"splash_background"?: string,"splash_url"?: string | null,"tenant_id": string,"updated_at"?: string,"version"?: string
+                  }
+                  Update: {
+                    "adaptive_background"?: string,"adaptive_icon_url"?: string | null,"app_name"?: string,"created_at"?: string,"eas_profile"?: string,"firebase_config_url"?: string | null,"icon_url"?: string | null,"id"?: string,"is_enabled"?: boolean,"package_name"?: string,"primary_color"?: string,"scheme"?: string,"splash_background"?: string,"splash_url"?: string | null,"tenant_id"?: string,"updated_at"?: string,"version"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tenant_apps_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: true
+      referencedRelation: "public_tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tenant_apps_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: true
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"tenant_audit_logs": {
                   Row: {
                     "action": string,"created_at": string,"entity_id": string | null,"entity_type": string | null,"id": string,"metadata": NonNullable<Json>,"result": Database["public"]['Enums']["audit_result"],"result_text": string | null,"staff_id": string,"tenant_id": string
@@ -632,16 +728,10 @@ isOneToOne: false
           Views: {
             "public_tenants": {
                   Row: {
-                    "currency": string,"id": string,"locale": string,"logo_url": string | null,"name": string,"primary_color": string | null,"slug": string,"support_email": string | null,"timezone": string,"website_url": string | null
+                    "app_icon_url": string | null,"app_name": string | null,"app_primary_color": string | null,"app_splash_url": string | null,"currency": string,"id": string,"locale": string,"logo_url": string | null,"name": string,"primary_color": string | null,"slug": string,"support_email": string | null,"timezone": string,"website_url": string | null
                   }
                   ComputedFields: never
-                  Insert: {
-                           "currency"?: string | null,"id"?: string | null,"locale"?: string | null,"logo_url"?: string | null,"name"?: string | null,"primary_color"?: string | null,"slug"?: string | null,"support_email"?: string | null,"timezone"?: string | null,"website_url"?: string | null
-                         }
-                        Update: {
-                           "currency"?: string | null,"id"?: string | null,"locale"?: string | null,"logo_url"?: string | null,"name"?: string | null,"primary_color"?: string | null,"slug"?: string | null,"support_email"?: string | null,"timezone"?: string | null,"website_url"?: string | null
-                         }
-                        Relationships: [
+                  Relationships: [
                     
                   ]
                 }
@@ -667,6 +757,9 @@ isOneToOne: false
 { Args: { "p_idempotency_key"?: string,"p_match_id": string,"p_seat_ids": (string)[],"p_tenant_id": string }; Returns: {
               "currency": string,"expires_at": string,"order_id": string,"order_number": string,"order_status": Database["public"]['Enums']["order_status"],"platform_fee": number,"seat_labels": (string)[],"subtotal": number,"ticket_ids": (string)[],"total": number
             }[]
+                           },
+"current_user_can_manage_apps":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "ensure_my_fan":
 { Args: { "p_tenant_id": string }; Returns: string
@@ -722,6 +815,11 @@ isOneToOne: false
               "owner_role_id": string,"owner_staff_id": string,"tenant_id": string
             }[]
                            },
+"platform_list_tenant_apps":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "adaptive_background": string,"adaptive_icon_url": string,"app_id": string,"app_name": string,"app_updated_at": string,"eas_profile": string,"firebase_config_url": string,"icon_url": string,"is_enabled": boolean,"package_name": string,"primary_color": string,"scheme": string,"splash_background": string,"splash_url": string,"tenant_id": string,"tenant_name": string,"tenant_slug": string,"tenant_status": Database["public"]['Enums']["tenant_status"],"version": string
+            }[]
+                           },
 "record_order_refund":
 { Args: { "p_amount": number,"p_currency": string,"p_order_id": string,"p_payment_intent_id": string,"p_reason"?: string,"p_status": Database["public"]['Enums']["refund_status"],"p_stripe_refund_id": string,"p_tenant_id": string }; Returns: {
               "order_status": Database["public"]['Enums']["order_status"],"refunded_total": number,"ticket_count": number
@@ -750,7 +848,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "audit_result": "SUCCESS"|"FAILURE","building_status": "ACTIVE"|"DEACTIVATED"|"MAINTAINING","capability_code": "MANAGE_STAFF"|"MANAGE_VENUES"|"MANAGE_MATCHES"|"MANAGE_GATES"|"VIEW_ORDERS"|"SCAN_TICKETS"|"OVERRIDE_CHECKIN"|"VIEW_AUDIT_LOGS"|"MANAGE_PAYMENTS"|"REFUND_ORDERS","employment_status": "PROBATION"|"ACTIVE"|"ON_LEAVE"|"SUSPENDED"|"TERMINATED"|"RESIGNED"|"RETIRED","fan_status": "ACTIVE"|"SUSPENDED"|"DEACTIVATED","match_status": "DRAFT"|"SCHEDULED"|"LIVE"|"FINISHED"|"POSTPONED"|"CANCELLED","order_status": "PENDING"|"PAID"|"EXPIRED"|"CANCELLED"|"REFUNDED"|"PARTIALLY_REFUNDED","refund_status": "PENDING"|"SUCCEEDED"|"FAILED"|"CANCELED","seat_type": "STANDARD"|"WHEELCHAIR"|"COMPANION"|"OBSTRUCTED_VIEW"|"VIP","staff_roles_status": "ACTIVE"|"ENDED"|"PLANNED"|"REVOKED","tenant_status": "ACTIVE"|"SUSPENDED"|"DEACTIVATED","ticket_scan_result": "VALID_ENTRY"|"OVERRIDE_ENTRY"|"DUPLICATE"|"WRONG_GATE"|"WRONG_MATCH"|"INVALID_STATUS","ticket_status": "HELD"|"VALID"|"CHECKED_IN"|"EXPIRED"|"CANCELLED"|"REFUNDED","zone_type": "SEATED"|"GENERAL_ADMISSION"
+            "app_build_status": "QUEUED"|"RUNNING"|"SUCCEEDED"|"FAILED"|"CANCELED","audit_result": "SUCCESS"|"FAILURE","building_status": "ACTIVE"|"DEACTIVATED"|"MAINTAINING","capability_code": "MANAGE_STAFF"|"MANAGE_VENUES"|"MANAGE_MATCHES"|"MANAGE_GATES"|"VIEW_ORDERS"|"SCAN_TICKETS"|"OVERRIDE_CHECKIN"|"VIEW_AUDIT_LOGS"|"MANAGE_PAYMENTS"|"REFUND_ORDERS","employment_status": "PROBATION"|"ACTIVE"|"ON_LEAVE"|"SUSPENDED"|"TERMINATED"|"RESIGNED"|"RETIRED","fan_status": "ACTIVE"|"SUSPENDED"|"DEACTIVATED","match_status": "DRAFT"|"SCHEDULED"|"LIVE"|"FINISHED"|"POSTPONED"|"CANCELLED","order_status": "PENDING"|"PAID"|"EXPIRED"|"CANCELLED"|"REFUNDED"|"PARTIALLY_REFUNDED","refund_status": "PENDING"|"SUCCEEDED"|"FAILED"|"CANCELED","seat_type": "STANDARD"|"WHEELCHAIR"|"COMPANION"|"OBSTRUCTED_VIEW"|"VIP","staff_roles_status": "ACTIVE"|"ENDED"|"PLANNED"|"REVOKED","tenant_status": "ACTIVE"|"SUSPENDED"|"DEACTIVATED","ticket_scan_result": "VALID_ENTRY"|"OVERRIDE_ENTRY"|"DUPLICATE"|"WRONG_GATE"|"WRONG_MATCH"|"INVALID_STATUS","ticket_status": "HELD"|"VALID"|"CHECKED_IN"|"EXPIRED"|"CANCELLED"|"REFUNDED","zone_type": "SEATED"|"GENERAL_ADMISSION"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -870,7 +968,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "audit_result": ["SUCCESS", "FAILURE"],"building_status": ["ACTIVE", "DEACTIVATED", "MAINTAINING"],"capability_code": ["MANAGE_STAFF", "MANAGE_VENUES", "MANAGE_MATCHES", "MANAGE_GATES", "VIEW_ORDERS", "SCAN_TICKETS", "OVERRIDE_CHECKIN", "VIEW_AUDIT_LOGS", "MANAGE_PAYMENTS", "REFUND_ORDERS"],"employment_status": ["PROBATION", "ACTIVE", "ON_LEAVE", "SUSPENDED", "TERMINATED", "RESIGNED", "RETIRED"],"fan_status": ["ACTIVE", "SUSPENDED", "DEACTIVATED"],"match_status": ["DRAFT", "SCHEDULED", "LIVE", "FINISHED", "POSTPONED", "CANCELLED"],"order_status": ["PENDING", "PAID", "EXPIRED", "CANCELLED", "REFUNDED", "PARTIALLY_REFUNDED"],"refund_status": ["PENDING", "SUCCEEDED", "FAILED", "CANCELED"],"seat_type": ["STANDARD", "WHEELCHAIR", "COMPANION", "OBSTRUCTED_VIEW", "VIP"],"staff_roles_status": ["ACTIVE", "ENDED", "PLANNED", "REVOKED"],"tenant_status": ["ACTIVE", "SUSPENDED", "DEACTIVATED"],"ticket_scan_result": ["VALID_ENTRY", "OVERRIDE_ENTRY", "DUPLICATE", "WRONG_GATE", "WRONG_MATCH", "INVALID_STATUS"],"ticket_status": ["HELD", "VALID", "CHECKED_IN", "EXPIRED", "CANCELLED", "REFUNDED"],"zone_type": ["SEATED", "GENERAL_ADMISSION"]
+            "app_build_status": ["QUEUED", "RUNNING", "SUCCEEDED", "FAILED", "CANCELED"],"audit_result": ["SUCCESS", "FAILURE"],"building_status": ["ACTIVE", "DEACTIVATED", "MAINTAINING"],"capability_code": ["MANAGE_STAFF", "MANAGE_VENUES", "MANAGE_MATCHES", "MANAGE_GATES", "VIEW_ORDERS", "SCAN_TICKETS", "OVERRIDE_CHECKIN", "VIEW_AUDIT_LOGS", "MANAGE_PAYMENTS", "REFUND_ORDERS"],"employment_status": ["PROBATION", "ACTIVE", "ON_LEAVE", "SUSPENDED", "TERMINATED", "RESIGNED", "RETIRED"],"fan_status": ["ACTIVE", "SUSPENDED", "DEACTIVATED"],"match_status": ["DRAFT", "SCHEDULED", "LIVE", "FINISHED", "POSTPONED", "CANCELLED"],"order_status": ["PENDING", "PAID", "EXPIRED", "CANCELLED", "REFUNDED", "PARTIALLY_REFUNDED"],"refund_status": ["PENDING", "SUCCEEDED", "FAILED", "CANCELED"],"seat_type": ["STANDARD", "WHEELCHAIR", "COMPANION", "OBSTRUCTED_VIEW", "VIP"],"staff_roles_status": ["ACTIVE", "ENDED", "PLANNED", "REVOKED"],"tenant_status": ["ACTIVE", "SUSPENDED", "DEACTIVATED"],"ticket_scan_result": ["VALID_ENTRY", "OVERRIDE_ENTRY", "DUPLICATE", "WRONG_GATE", "WRONG_MATCH", "INVALID_STATUS"],"ticket_status": ["HELD", "VALID", "CHECKED_IN", "EXPIRED", "CANCELLED", "REFUNDED"],"zone_type": ["SEATED", "GENERAL_ADMISSION"]
           }
         }
 } as const
