@@ -19,8 +19,9 @@ const appIcon = process.env.APP_ICON ?? './assets/images/icon.png';
 const appSplash = process.env.APP_SPLASH ?? './assets/images/splash-icon.png';
 const splashBackground = process.env.APP_SPLASH_BACKGROUND ?? brand.night;
 const adaptiveBackground = process.env.APP_ADAPTIVE_BACKGROUND ?? brand.night;
-const adaptiveBackgroundImage =
-  process.env.APP_ADAPTIVE_BACKGROUND_IMAGE ?? './assets/images/android-icon-background.png';
+// When a club only supplies a background colour, leave the image unset so the
+// colour is used. A per-club image can still override it.
+const adaptiveBackgroundImage = process.env.APP_ADAPTIVE_BACKGROUND_IMAGE;
 const adaptiveForeground =
   process.env.APP_ADAPTIVE_FOREGROUND ?? './assets/images/android-icon-foreground.png';
 const adaptiveMonochrome =
