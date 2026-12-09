@@ -106,46 +106,46 @@ export function OnboardTenantForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-xl space-y-6">
-      <section className="space-y-4 rounded border p-4">
-        <h2 className="text-lg font-medium">Club Details</h2>
+    <form onSubmit={handleSubmit} className="max-w-3xl space-y-6">
+      <section className="panel space-y-4 p-5">
+        <h2 className="text-base font-semibold text-slate-900">Club Details</h2>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Club Name</label>
+          <label className="label">Club Name</label>
           <input
             type="text"
             required
             placeholder="Buriram United FC"
             value={name}
             onChange={(e) => handleNameChange(e.target.value)}
-            className="w-full rounded border px-3 py-2"
+            className="input"
           />
           {fieldErrors.name && <p className="mt-1 text-xs text-red-600">{fieldErrors.name[0]}</p>}
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="mb-1 block text-sm font-medium">Slug</label>
+            <label className="label">Slug</label>
             <input
               type="text"
               required
               placeholder="buriram-united"
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
-              className="w-full rounded border px-3 py-2"
+              className="input"
             />
             {fieldErrors.slug && <p className="mt-1 text-xs text-red-600">{fieldErrors.slug[0]}</p>}
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium">Currency (ISO)</label>
+            <label className="label">Currency (ISO)</label>
             <input
               type="text"
               required
               maxLength={3}
               value={currency}
               onChange={(e) => setCurrency(e.target.value.toUpperCase())}
-              className="w-full rounded border px-3 py-2"
+              className="input"
             />
             {fieldErrors.currency && (
               <p className="mt-1 text-xs text-red-600">{fieldErrors.currency[0]}</p>
@@ -155,29 +155,29 @@ export function OnboardTenantForm() {
 
         <div className="grid grid-cols-3 gap-4">
           <div>
-            <label className="mb-1 block text-sm font-medium">Locale</label>
+            <label className="label">Locale</label>
             <input
               type="text"
               required
               value={locale}
               onChange={(e) => setLocale(e.target.value)}
-              className="w-full rounded border px-3 py-2"
+              className="input"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium">Timezone</label>
+            <label className="label">Timezone</label>
             <input
               type="text"
               required
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}
-              className="w-full rounded border px-3 py-2"
+              className="input"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium">Fee (bps)</label>
+            <label className="label">Fee (bps)</label>
             <input
               type="number"
               min={0}
@@ -185,35 +185,35 @@ export function OnboardTenantForm() {
               required
               value={applicationFeeBps}
               onChange={(e) => setApplicationFeeBps(e.target.value)}
-              className="w-full rounded border px-3 py-2"
+              className="input"
             />
           </div>
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Contact Email (optional)</label>
+          <label className="label">Contact Email (optional)</label>
           <input
             type="email"
             placeholder="tickets@club.com"
             value={contactEmail}
             onChange={(e) => setContactEmail(e.target.value)}
-            className="w-full rounded border px-3 py-2"
+            className="input"
           />
         </div>
       </section>
 
-      <section className="space-y-4 rounded border p-4">
-        <h2 className="text-lg font-medium">Initial Club Owner</h2>
+      <section className="panel space-y-4 p-5">
+        <h2 className="text-base font-semibold text-slate-900">Initial Club Owner</h2>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Owner Full Name</label>
+          <label className="label">Owner Full Name</label>
           <input
             type="text"
             required
             placeholder="Somchai Jaidee"
             value={ownerFullName}
             onChange={(e) => setOwnerFullName(e.target.value)}
-            className="w-full rounded border px-3 py-2"
+            className="input"
           />
           {fieldErrors.ownerFullName && (
             <p className="mt-1 text-xs text-red-600">{fieldErrors.ownerFullName[0]}</p>
@@ -222,14 +222,14 @@ export function OnboardTenantForm() {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="mb-1 block text-sm font-medium">Owner Email</label>
+            <label className="label">Owner Email</label>
             <input
               type="email"
               required
               placeholder="owner@club.local"
               value={ownerEmail}
               onChange={(e) => setOwnerEmail(e.target.value)}
-              className="w-full rounded border px-3 py-2"
+              className="input"
             />
             {fieldErrors.ownerEmail && (
               <p className="mt-1 text-xs text-red-600">{fieldErrors.ownerEmail[0]}</p>
@@ -237,14 +237,14 @@ export function OnboardTenantForm() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium">Owner Phone</label>
+            <label className="label">Owner Phone</label>
             <input
               type="tel"
               required
               placeholder="+66812345678"
               value={ownerPhone}
               onChange={(e) => setOwnerPhone(e.target.value)}
-              className="w-full rounded border px-3 py-2"
+              className="input"
             />
             {fieldErrors.ownerPhone && (
               <p className="mt-1 text-xs text-red-600">{fieldErrors.ownerPhone[0]}</p>
@@ -253,10 +253,10 @@ export function OnboardTenantForm() {
         </div>
       </section>
 
-      {error && <p className="rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
       {result && (
-        <div className="space-y-2 rounded bg-green-50 p-3 text-sm text-green-800">
+        <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           <p>
             Onboarded <strong>{result.slug}</strong> (Tenant ID:{' '}
             <code>{result.tenantId}</code>).
@@ -286,7 +286,7 @@ export function OnboardTenantForm() {
       <button
         type="submit"
         disabled={loading}
-        className="rounded bg-black px-5 py-2 text-white disabled:opacity-50"
+        className="btn-primary"
       >
         {loading ? 'Onboarding...' : 'Onboard Club'}
       </button>

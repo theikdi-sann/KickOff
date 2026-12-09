@@ -1,5 +1,14 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { CheckCircle2, Smartphone, XCircle } from 'lucide-react';
+import {
+  Card,
+  CardHeader,
+  EmptyState,
+  PageHeader,
+  StatCard,
+} from '@/components/ui';
+import { BuildStatusBadge } from '@/components/build-status-badge';
 import { createClient } from '@/lib/supabase/server';
 import { AppBrandingForm, type TenantAppRecord } from './app-branding-form';
 import { BuildApkButton } from './build-apk-button';
@@ -46,7 +55,9 @@ export default async function PlatformAppPage({
   if (error) {
     return (
       <main className="space-y-3">
-        <p className="rounded bg-red-50 p-3 text-sm text-red-700">{error.message}</p>
+        <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {error.message}
+        </p>
       </main>
     );
   }
@@ -63,6 +74,8 @@ export default async function PlatformAppPage({
     .limit(10);
 
   const builds = (buildData ?? []) as BuildRow[];
+  const succeeded = builds.filter((build) => build.status === 'SUCCEEDED').length;
+  const failed = builds.filter((build) => build.status === 'FAILED').length;
 
   const initial: TenantAppRecord = {
     tenantId: row.tenant_id,
@@ -84,34 +97,19 @@ export default async function PlatformAppPage({
   };
 
   return (
-    <main className="space-y-8">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <Link
-            href="/platform/apps"
-            className="text-sm text-neutral-500 hover:underline"
-          >
-            ← Club Apps
-          </Link>
-          <h1 className="mt-1 text-2xl font-semibold">{row.tenant_name}</h1>
-          <p className="text-sm text-neutral-600">
-            {row.app_name
-              ? 'Edit the branding used by this club’s Android build.'
-              : 'This club has no app configuration yet.'}
-          </p>
-        </div>
-      </div>
+    <main className="space-y-6">
+      <Link href="/platform/apps" className="text-sm font-medium text-slate-500 hover:underline">
+        ← Club Apps
+      </Link>
 
-      <AppBrandingForm initial={initial} />
-
-      <section className="max-w-3xl space-y-3">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 className="text-lg font-medium">Build history</h2>
-            <p className="text-sm text-neutral-600">
-              Queued builds are picked up by the local build worker.
-            </p>
-          </div>
+      <PageHeader
+        title={row.tenant_name}
+        description={
+          row.app_name
+            ? 'Edit the branding used by this club’s Android build.'
+            : 'This club has no app configuration yet.'
+        }
+        actions={
           <BuildApkButton
             tenantId={row.tenant_id}
             appId={row.app_id}
@@ -122,59 +120,94 @@ export default async function PlatformAppPage({
               (build) => build.status === 'QUEUED' || build.status === 'RUNNING',
             )}
           />
-        </div>
+        }
+      />
 
-        <div className="overflow-hidden rounded border">
-          <table className="w-full text-sm">
-            <thead className="bg-neutral-50 text-left">
-              <tr>
-                <th className="px-4 py-2 font-medium">Created</th>
-                <th className="px-4 py-2 font-medium">Status</th>
-                <th className="px-4 py-2 font-medium">Version</th>
-                <th className="px-4 py-2 font-medium">Artifact</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {builds.map((build) => (
-                <tr key={build.id}>
-                  <td className="px-4 py-3 text-neutral-600">
-                    {new Date(build.created_at).toLocaleString()}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className="rounded bg-neutral-100 px-2 py-0.5 text-xs">
-                      {build.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3">{build.version ?? '—'}</td>
-                  <td className="px-4 py-3">
-                    {build.apk_url ? (
-                      <a
-                        href={build.apk_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-blue-700 hover:underline"
-                      >
-                        Download APK
-                      </a>
-                    ) : build.error_message ? (
-                      <span className="text-xs text-red-700">{build.error_message}</span>
-                    ) : (
-                      <span className="text-neutral-400">—</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-              {builds.length === 0 && (
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard
+          label="Recent builds"
+          value={builds.length}
+          hint="Last 10 builds"
+          icon={<Smartphone className="h-4 w-4" />}
+        />
+        <StatCard
+          label="Succeeded"
+          value={succeeded}
+          hint="APK ready to download"
+          icon={<CheckCircle2 className="h-4 w-4" />}
+        />
+        <StatCard
+          label="Failed"
+          value={failed}
+          hint="Check the build error"
+          icon={<XCircle className="h-4 w-4" />}
+          tone="warning"
+        />
+      </div>
+
+      <AppBrandingForm initial={initial} />
+
+      <Card>
+        <CardHeader
+          title="Build history"
+          description="Queued builds are picked up by the local build worker."
+        />
+        {builds.length === 0 ? (
+          <div className="p-5">
+            <EmptyState
+              icon={<Smartphone className="h-5 w-5" />}
+              title="No builds yet"
+              description="Save the branding, then queue the first APK."
+            />
+          </div>
+        ) : (
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
                 <tr>
-                  <td colSpan={4} className="px-4 py-6 text-center text-neutral-500">
-                    No builds yet.
-                  </td>
+                  <th>Created</th>
+                  <th>Status</th>
+                  <th>Version</th>
+                  <th>EAS build</th>
+                  <th className="text-right">Artifact</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
+              </thead>
+              <tbody>
+                {builds.map((build) => (
+                  <tr key={build.id}>
+                    <td className="text-slate-500">
+                      {new Date(build.created_at).toLocaleString()}
+                    </td>
+                    <td>
+                      <BuildStatusBadge status={build.status} />
+                    </td>
+                    <td className="text-slate-600">{build.version ?? '—'}</td>
+                    <td className="font-mono text-[11px] text-slate-400">
+                      {build.eas_build_id ? build.eas_build_id.slice(0, 8) : '—'}
+                    </td>
+                    <td className="text-right">
+                      {build.apk_url ? (
+                        <a
+                          href={build.apk_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-sm font-semibold text-pitch hover:underline"
+                        >
+                          Download APK
+                        </a>
+                      ) : build.error_message ? (
+                        <span className="text-xs text-red-700">{build.error_message}</span>
+                      ) : (
+                        <span className="text-slate-400">—</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
     </main>
   );
 }

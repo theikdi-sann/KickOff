@@ -172,52 +172,52 @@ export function AppBrandingForm({ initial }: { initial: TenantAppRecord }) {
 
   return (
     <form onSubmit={handleSubmit} className="max-w-3xl space-y-6">
-      <section className="space-y-4 rounded border p-4">
-        <h2 className="text-lg font-medium">Identity</h2>
+      <section className="panel space-y-4 p-5">
+        <h2 className="text-base font-semibold text-slate-900">Identity</h2>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="mb-1 block text-sm font-medium">App name</label>
+            <label className="label">App name</label>
             <input
               type="text"
               required
               value={appName}
               onChange={(e) => setAppName(e.target.value)}
-              className="w-full rounded border px-3 py-2"
+              className="input"
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium">Version</label>
+            <label className="label">Version</label>
             <input
               type="text"
               required
               value={version}
               onChange={(e) => setVersion(e.target.value)}
-              className="w-full rounded border px-3 py-2"
+              className="input"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="mb-1 block text-sm font-medium">Android package</label>
+            <label className="label">Android package</label>
             <input
               type="text"
               required
               value={packageName}
               onChange={(e) => setPackageName(e.target.value)}
-              className="w-full rounded border px-3 py-2 font-mono text-sm"
+              className="input font-mono text-sm"
             />
             <p className="mt-1 text-xs text-neutral-500">Format: app.kickoff.&lt;club&gt;</p>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium">Deep-link scheme</label>
+            <label className="label">Deep-link scheme</label>
             <input
               type="text"
               required
               value={scheme}
               onChange={(e) => setScheme(e.target.value)}
-              className="w-full rounded border px-3 py-2 font-mono text-sm"
+              className="input font-mono text-sm"
             />
             <p className="mt-1 text-xs text-neutral-500">
               Used as {scheme || 'scheme'}:// links
@@ -226,13 +226,13 @@ export function AppBrandingForm({ initial }: { initial: TenantAppRecord }) {
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">EAS build profile</label>
+          <label className="label">EAS build profile</label>
           <input
             type="text"
             required
             value={easProfile}
             onChange={(e) => setEasProfile(e.target.value)}
-            className="w-full rounded border px-3 py-2 font-mono text-sm"
+            className="input font-mono text-sm"
           />
         </div>
 
@@ -246,8 +246,8 @@ export function AppBrandingForm({ initial }: { initial: TenantAppRecord }) {
         </label>
       </section>
 
-      <section className="space-y-4 rounded border p-4">
-        <h2 className="text-lg font-medium">Colours</h2>
+      <section className="panel space-y-4 p-5">
+        <h2 className="text-base font-semibold text-slate-900">Colours</h2>
         <div className="grid grid-cols-3 gap-4">
           {[
             { label: 'Primary', value: primaryColor, set: setPrimaryColor },
@@ -255,7 +255,7 @@ export function AppBrandingForm({ initial }: { initial: TenantAppRecord }) {
             { label: 'Adaptive icon background', value: adaptiveBackground, set: setAdaptiveBackground },
           ].map((field) => (
             <div key={field.label}>
-              <label className="mb-1 block text-sm font-medium">{field.label}</label>
+              <label className="label">{field.label}</label>
               <div className="flex items-center gap-2">
                 <input
                   type="color"
@@ -267,7 +267,7 @@ export function AppBrandingForm({ initial }: { initial: TenantAppRecord }) {
                   type="text"
                   value={field.value}
                   onChange={(e) => field.set(e.target.value)}
-                  className="w-full rounded border px-3 py-2 font-mono text-sm"
+                  className="input font-mono text-sm"
                 />
               </div>
             </div>
@@ -275,8 +275,8 @@ export function AppBrandingForm({ initial }: { initial: TenantAppRecord }) {
         </div>
       </section>
 
-      <section className="space-y-4 rounded border p-4">
-        <h2 className="text-lg font-medium">Assets</h2>
+      <section className="panel space-y-4 p-5">
+        <h2 className="text-base font-semibold text-slate-900">Assets</h2>
         <p className="text-sm text-neutral-600">
           Uploads go to the public <code>branding</code> bucket. Leave a field empty to keep
           the current file.
@@ -310,14 +310,14 @@ export function AppBrandingForm({ initial }: { initial: TenantAppRecord }) {
         </div>
       </section>
 
-      {error && <p className="rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      {message && <p className="rounded bg-green-50 p-3 text-sm text-green-800">{message}</p>}
+      {error && <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {message && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{message}</p>}
 
       <div className="flex items-center gap-3">
         <button
           type="submit"
           disabled={loading || !canSubmit}
-          className="rounded bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          className="btn-primary"
         >
           {loading ? 'Saving…' : 'Save branding'}
         </button>
@@ -342,7 +342,7 @@ function AssetField({
 }) {
   return (
     <div>
-      <label className="mb-1 block text-sm font-medium">{label}</label>
+      <label className="label">{label}</label>
       <input
         type="file"
         accept={accept}
