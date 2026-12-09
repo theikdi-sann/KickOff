@@ -49,9 +49,12 @@ Deno.serve(async (req) => {
 
   const input = parsed.data;
 
-  // 4. Find existing profile or invite new owner via Supabase Auth
+  // 4. Find an existing profile, or create the owner and generate a setup link.
+  // `generateLink` creates the user without sending an email, so onboarding is
+  // not blocked by the mailer rate limit. The platform admin shares the link.
   let ownerProfileId: string;
   let invitedNewUser = false;
+  let ownerSetupLink: string | null = null;
 
   const { data: existingProfile, error: profileLookupError } = await admin
     .from('profiles')
@@ -67,23 +70,25 @@ Deno.serve(async (req) => {
   if (existingProfile) {
     ownerProfileId = existingProfile.id;
   } else {
-    const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(
-      input.ownerEmail,
-      {
+    const { data: invited, error: inviteError } = await admin.auth.admin.generateLink({
+      type: 'invite',
+      email: input.ownerEmail,
+      options: {
         data: {
           full_name: input.ownerFullName,
           phone: input.ownerPhone,
         },
         redirectTo: `${Deno.env.get('ADMIN_APP_URL') ?? 'http://localhost:3000'}/auth/set-password`,
       },
-    );
+    });
 
     if (inviteError || !invited.user) {
-      console.error('inviteUserByEmail error:', inviteError);
-      return errorResponse(inviteError?.message ?? 'Failed to invite owner', 400);
+      console.error('generateLink invite error:', inviteError);
+      return errorResponse(inviteError?.message ?? 'Failed to prepare owner account', 400);
     }
 
     ownerProfileId = invited.user.id;
+    ownerSetupLink = invited.properties.action_link;
     invitedNewUser = true;
   }
 
@@ -120,6 +125,7 @@ Deno.serve(async (req) => {
       ownerStaffId: result.owner_staff_id,
       ownerRoleId: result.owner_role_id,
       invitedNewUser,
+      ownerSetupLink,
     },
     201,
   );

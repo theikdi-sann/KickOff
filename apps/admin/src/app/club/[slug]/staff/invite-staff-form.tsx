@@ -32,6 +32,7 @@ export function InviteStaffForm({
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [setupLink, setSetupLink] = useState<string | null>(null);
 
   function toggleRole(roleId: string) {
     setSelectedRoleIds((prev) =>
@@ -44,6 +45,7 @@ export function InviteStaffForm({
     setError(null);
     setFieldErrors({});
     setSuccessMsg(null);
+    setSetupLink(null);
 
     const parsed = InviteClubStaffInputSchema.safeParse({
       tenantId,
@@ -93,9 +95,10 @@ export function InviteStaffForm({
       }
 
       const result = body as InviteClubStaffResponse;
+      setSetupLink(result.setupLink ?? null);
       setSuccessMsg(
         result.invitedNewUser
-          ? `Invitation email sent to ${parsed.data.email}.`
+          ? `Staff account created for ${parsed.data.email}. Send them the setup link below.`
           : `${parsed.data.email} was added to your club staff.`,
       );
       setFullName('');
@@ -185,6 +188,19 @@ export function InviteStaffForm({
 
       {error && <p className="rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {successMsg && <p className="rounded bg-green-50 p-3 text-sm text-green-800">{successMsg}</p>}
+      {setupLink && (
+        <div className="rounded bg-green-50 p-3 text-sm text-green-800">
+          <p className="mb-1">One-time setup link:</p>
+          <a
+            href={setupLink}
+            target="_blank"
+            rel="noreferrer"
+            className="break-all underline"
+          >
+            {setupLink}
+          </a>
+        </div>
+      )}
 
       <button
         type="submit"

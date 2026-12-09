@@ -69,9 +69,12 @@ Deno.serve(async (req) => {
     return errorResponse('Forbidden: caller is not active staff for this tenant', 403);
   }
 
-  // 5. Find existing profile or invite new user via Supabase Auth
+  // 5. Find an existing profile, or create the user and return a setup link.
+  // The link is generated without sending email, so mailer rate limits cannot
+  // block staff invitations.
   let targetProfileId: string;
   let invitedNewUser = false;
+  let setupLink: string | null = null;
 
   const { data: existingProfile, error: profileLookupError } = await admin
     .from('profiles')
@@ -87,23 +90,25 @@ Deno.serve(async (req) => {
   if (existingProfile) {
     targetProfileId = existingProfile.id;
   } else {
-    const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(
-      input.email,
-      {
+    const { data: invited, error: inviteError } = await admin.auth.admin.generateLink({
+      type: 'invite',
+      email: input.email,
+      options: {
         data: {
           full_name: input.fullName,
           phone: input.phone,
         },
         redirectTo: `${Deno.env.get('ADMIN_APP_URL') ?? 'http://localhost:3000'}/auth/set-password`,
       },
-    );
+    });
 
     if (inviteError || !invited.user) {
-      console.error('inviteUserByEmail error:', inviteError);
-      return errorResponse(inviteError?.message ?? 'Failed to invite staff member', 400);
+      console.error('generateLink invite error:', inviteError);
+      return errorResponse(inviteError?.message ?? 'Failed to prepare the staff account', 400);
     }
 
     targetProfileId = invited.user.id;
+    setupLink = invited.properties.action_link;
     invitedNewUser = true;
   }
 
@@ -133,6 +138,7 @@ Deno.serve(async (req) => {
       staffId,
       profileId: targetProfileId,
       invitedNewUser,
+      setupLink,
     },
     201,
   );

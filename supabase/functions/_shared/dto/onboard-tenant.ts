@@ -33,6 +33,7 @@ export const OnboardTenantResponseSchema = z.object({
   ownerStaffId: z.string().uuid(),
   ownerRoleId: z.string().uuid(),
   invitedNewUser: z.boolean(),
+  ownerSetupLink: z.string().nullable(),
 });
 
 export type OnboardTenantResponse = z.infer<typeof OnboardTenantResponseSchema>;

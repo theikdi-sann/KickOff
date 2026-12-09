@@ -256,11 +256,30 @@ export function OnboardTenantForm() {
       {error && <p className="rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
       {result && (
-        <div className="rounded bg-green-50 p-3 text-sm text-green-800">
-          Onboarded <strong>{result.slug}</strong> (Tenant ID: <code>{result.tenantId}</code>).
-          {result.invitedNewUser
-            ? ' Invite email sent to the new owner.'
-            : ' Existing user was assigned as Club Owner.'}
+        <div className="space-y-2 rounded bg-green-50 p-3 text-sm text-green-800">
+          <p>
+            Onboarded <strong>{result.slug}</strong> (Tenant ID:{' '}
+            <code>{result.tenantId}</code>).
+          </p>
+          {result.invitedNewUser ? (
+            result.ownerSetupLink ? (
+              <div>
+                <p>Send this one-time setup link to the club owner:</p>
+                <a
+                  href={result.ownerSetupLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="break-all underline"
+                >
+                  {result.ownerSetupLink}
+                </a>
+              </div>
+            ) : (
+              <p>Owner account created, but no setup link was returned.</p>
+            )
+          ) : (
+            <p>Existing user was assigned as Club Owner.</p>
+          )}
         </div>
       )}
 

@@ -14,6 +14,7 @@ export const InviteClubStaffResponseSchema = z.object({
   staffId: z.string().uuid(),
   profileId: z.string().uuid(),
   invitedNewUser: z.boolean(),
+  setupLink: z.string().nullable(),
 });
 
 export type InviteClubStaffResponse = z.infer<typeof InviteClubStaffResponseSchema>;
