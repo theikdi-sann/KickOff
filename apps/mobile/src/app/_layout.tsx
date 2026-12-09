@@ -8,6 +8,8 @@ import { useEffect } from 'react';
 import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
 import { StripeRoot } from '@/components/StripeRoot';
 import { PushRegistrar } from '@/components/PushRegistrar';
+import { ClubThemeProvider } from '@/lib/club-theme';
+import { useClub } from '@/lib/display';
 import { useTranslator } from '@/lib/i18n';
 import { QueryProvider } from '@/lib/queries/query-provider';
 import { AppProvider, useApp } from '@/lib/store';
@@ -35,10 +37,13 @@ function BrandSplash() {
 
 function RootNavigator() {
   const { hydrated } = useApp();
+  const club = useClub();
   if (!hydrated) return <BrandSplash />;
 
+  const accent = club.data?.app_primary_color ?? club.data?.primary_color ?? undefined;
+
   return (
-    <>
+    <ClubThemeProvider primary={accent}>
       <PushRegistrar />
       <Stack
         screenOptions={{
@@ -55,7 +60,7 @@ function RootNavigator() {
         <Stack.Screen name="news/[id]" />
         <Stack.Screen name="orders" />
       </Stack>
-    </>
+    </ClubThemeProvider>
   );
 }
 

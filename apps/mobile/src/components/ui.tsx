@@ -93,6 +93,8 @@ export function PrimaryButton({
   loading,
   icon,
   tone = 'primary',
+  color,
+  textColor,
   style,
 }: {
   label: string;
@@ -101,6 +103,8 @@ export function PrimaryButton({
   loading?: boolean;
   icon?: ReactNode;
   tone?: 'primary' | 'gold' | 'dark';
+  color?: string;
+  textColor?: string;
   style?: StyleProp<ViewStyle>;
 }) {
   const backgrounds = {
@@ -108,23 +112,23 @@ export function PrimaryButton({
     gold: colors.accent,
     dark: colors.ink,
   };
-  const textColor = tone === 'gold' ? colors.ink : '#FFFFFF';
+  const resolvedText = textColor ?? (tone === 'gold' ? colors.ink : '#FFFFFF');
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled || loading}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: backgrounds[tone] },
+        { backgroundColor: color ?? backgrounds[tone] },
         (disabled || loading) && { opacity: 0.55 },
         pressed && { transform: [{ scale: 0.985 }] },
         style,
       ]}>
       {loading ? (
-        <ActivityIndicator color={textColor} />
+        <ActivityIndicator color={resolvedText} />
       ) : (
         <View style={styles.buttonInner}>
-          <Text style={[styles.buttonText, { color: textColor }]}>{label}</Text>
+          <Text style={[styles.buttonText, { color: resolvedText }]}>{label}</Text>
           {icon}
         </View>
       )}

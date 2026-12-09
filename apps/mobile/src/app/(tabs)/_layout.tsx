@@ -1,7 +1,8 @@
 import { Redirect, Tabs } from 'expo-router';
-import { Home, UserRound } from 'lucide-react-native';
+import { CalendarDays, Home, Ticket, UserRound } from 'lucide-react-native';
 import { StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useClubTheme } from '@/lib/club-theme';
 import { useApp } from '@/lib/store';
 import { colors, fonts } from '@/lib/theme';
 
@@ -11,6 +12,7 @@ const MAX_FONT_SCALE = 1.8;
 
 export default function TabsLayout() {
   const { profile } = useApp();
+  const theme = useClubTheme();
   const insets = useSafeAreaInsets();
   const { fontScale } = useWindowDimensions();
 
@@ -23,8 +25,8 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.accent,
-        tabBarInactiveTintColor: colors.nightMuted,
+        tabBarActiveTintColor: theme.primary,
+        tabBarInactiveTintColor: colors.muted,
         tabBarStyle: [
           styles.tabBar,
           { height: tabBarHeight, paddingBottom: Math.max(insets.bottom, 10) },
@@ -43,12 +45,36 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="matches"
+        options={{
+          title: 'Matches',
+          tabBarAccessibilityLabel: 'Matches tab',
+          tabBarButtonTestID: 'tab-matches',
+          tabBarIcon: ({ color, size }) => (
+            <CalendarDays color={color} size={size - 2} strokeWidth={2.2} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="tickets"
+        options={{
+          title: 'Tickets',
+          tabBarAccessibilityLabel: 'Tickets tab',
+          tabBarButtonTestID: 'tab-tickets',
+          tabBarIcon: ({ color, size }) => (
+            <Ticket color={color} size={size - 2} strokeWidth={2.2} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
           title: 'Profile',
           tabBarAccessibilityLabel: 'Profile tab',
           tabBarButtonTestID: 'tab-profile',
-          tabBarIcon: ({ color, size }) => <UserRound color={color} size={size - 2} strokeWidth={2.2} />,
+          tabBarIcon: ({ color, size }) => (
+            <UserRound color={color} size={size - 2} strokeWidth={2.2} />
+          ),
         }}
       />
     </Tabs>
@@ -57,13 +83,12 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: colors.night,
-    borderTopWidth: 0,
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
     paddingTop: 8,
     elevation: 0,
     position: 'absolute',
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
   },
   tabLabel: {
     fontFamily: fonts.medium,

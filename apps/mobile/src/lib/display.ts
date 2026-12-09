@@ -14,6 +14,9 @@ export interface ClubRow {
   timezone: string;
   logo_url: string | null;
   primary_color: string | null;
+  app_name: string | null;
+  app_icon_url: string | null;
+  app_primary_color: string | null;
 }
 
 /**
@@ -34,7 +37,7 @@ export function useClub() {
 
       const { data, error } = await supabase
         .from('public_tenants')
-        .select('id,slug,name,currency,locale,timezone,logo_url,primary_color')
+        .select('id,slug,name,currency,locale,timezone,logo_url,primary_color,app_name,app_icon_url,app_primary_color')
         .eq('slug', CLUB_SLUG)
         .maybeSingle();
 

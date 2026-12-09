@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { Bell, CalendarDays, ChevronRight, MapPin, Ticket as TicketIcon } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { CalendarDays, ChevronRight, MapPin, Ticket as TicketIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import {
   clubGreeting,
@@ -21,6 +22,7 @@ import {
   Skeleton,
 } from '@/components/ui';
 import { useClub, useTenantDisplay } from '@/lib/display';
+import { useClubTheme } from '@/lib/club-theme';
 import { useTranslator } from '@/lib/i18n';
 import { useProfile } from '@/lib/queries/profile';
 import { useMatchCatalog, type MatchCatalogRow } from '@/lib/queries/sales';
@@ -30,6 +32,7 @@ import { colors, radii, shadow } from '@/lib/theme';
 export default function HomeScreen() {
   const t = useTranslator();
   const router = useRouter();
+  const theme = useClubTheme();
   const profileQuery = useProfile();
   const display = useTenantDisplay();
   const club = useClub();
@@ -48,8 +51,8 @@ export default function HomeScreen() {
       <PageScroll bottom={118}>
         <View style={styles.header}>
           <View style={styles.brandRow}>
-            <View style={styles.logo}>
-              <AppText variant="h3" color={colors.ink} style={styles.logoText}>
+            <View style={[styles.logo, { backgroundColor: theme.primarySoft }]}>
+              <AppText variant="h3" color={theme.primaryStrong} style={styles.logoText}>
                 X
               </AppText>
             </View>
@@ -61,10 +64,17 @@ export default function HomeScreen() {
             </View>
           </View>
           <View style={styles.headerRight}>
-            <Pressable style={styles.iconButton} onPress={() => router.push('/profile')}>
-              <Bell size={18} color={colors.text} />
+            <Pressable
+              style={[styles.passPill, { backgroundColor: theme.primarySoft }]}
+              onPress={() => router.push('/tickets' as never)}>
+              <TicketIcon size={14} color={theme.primaryStrong} />
+              <AppText variant="label" color={theme.primaryStrong}>
+                {tickets.data?.length ?? 0}
+              </AppText>
             </Pressable>
-            <Pressable onPress={() => router.push('/profile')} style={styles.avatar}>
+            <Pressable
+              onPress={() => router.push('/profile')}
+              style={[styles.avatar, { backgroundColor: theme.primary }]}>
               <AppText variant="label" color="#FFFFFF">
                 {profile?.initials ?? 'KO'}
               </AppText>
@@ -98,6 +108,9 @@ export default function HomeScreen() {
             match={next}
             locale={display.locale}
             timezone={display.timezone}
+            accent={theme.primary}
+            accentDeep={theme.primaryDeep}
+            accentText={theme.onPrimary}
             onPress={() => router.push({ pathname: '/match/[id]', params: { id: next.match_id } })}
           />
         ) : (
@@ -113,17 +126,20 @@ export default function HomeScreen() {
           <Stat
             value={tickets.isLoading ? '—' : String(tickets.data?.length ?? 0)}
             label={t('Active passes')}
-            icon={<TicketIcon size={15} color={colors.primary} />}
+            icon={<TicketIcon size={15} color={theme.primary} />}
+            soft={theme.primarySoft}
           />
           <Stat
             value={String(matches.length)}
             label={t('Home fixtures')}
-            icon={<CalendarDays size={15} color={colors.primary} />}
+            icon={<CalendarDays size={15} color={theme.primary} />}
+            soft={theme.primarySoft}
           />
           <Stat
             value={String(seatsOnSale)}
             label={t('Seats on sale')}
-            icon={<MapPin size={15} color={colors.primary} />}
+            icon={<MapPin size={15} color={theme.primary} />}
+            soft={theme.primarySoft}
           />
         </View>
 
@@ -173,18 +189,28 @@ function NextMatchCard({
   match,
   locale,
   timezone,
+  accent,
+  accentDeep,
+  accentText,
   onPress,
 }: {
   match: MatchCatalogRow;
   locale: string;
   timezone: string;
+  accent: string;
+  accentDeep: string;
+  accentText: string;
   onPress: () => void;
 }) {
   const t = useTranslator();
   const price = formatMoney(match.min_price, match.currency, locale);
 
   return (
-    <Card dark style={styles.heroWrap}>
+    <LinearGradient
+      colors={[accent, accentDeep]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={[styles.heroWrap, styles.hero]}>
       <View style={styles.heroTop}>
         <Pill
           label={match.is_on_sale ? t('ON SALE') : t('COMING SOON')}
@@ -229,11 +255,12 @@ function NextMatchCard({
             ? `${t('Get tickets')} · ${match.seats_available} ${t('left')}`
             : t('View fixture')
         }
-        tone="gold"
+        color={accentText}
+        textColor={accent}
         onPress={onPress}
         style={styles.heroButton}
       />
-    </Card>
+    </LinearGradient>
   );
 }
 
@@ -281,10 +308,20 @@ function FixtureRow({
   );
 }
 
-function Stat({ value, label, icon }: { value: string; label: string; icon: React.ReactNode }) {
+function Stat({
+  value,
+  label,
+  icon,
+  soft,
+}: {
+  value: string;
+  label: string;
+  icon: React.ReactNode;
+  soft?: string;
+}) {
   return (
     <View style={styles.stat}>
-      <View style={styles.statIcon}>{icon}</View>
+      <View style={[styles.statIcon, soft ? { backgroundColor: soft } : null]}>{icon}</View>
       <View>
         <AppText variant="h3" style={styles.statValue}>
           {value}
@@ -332,13 +369,21 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  passPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
   greeting: { paddingHorizontal: 20, marginTop: 22, gap: 3 },
   greetingTitle: { fontSize: 28 },
   heroWrap: { marginHorizontal: 20, marginTop: 16, borderRadius: radii.xl, ...shadow },
+  hero: { padding: 20 },
   heroTop: {
     flexDirection: 'row',
     alignItems: 'center',
