@@ -272,8 +272,8 @@ Deno.serve(async (req) => {
           refundId: refund.id,
           amountMinor: refund.amount,
           currency: refund.currency,
-          status: 'SUCCEEDED',
           reason: refund.reason ?? null,
+          status: toRefundStatus(refund.status),
         });
 
         return jsonResponse({ received: true });

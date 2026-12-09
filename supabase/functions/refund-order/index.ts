@@ -7,6 +7,12 @@ import { createAdminClient, createUserClient, getAuthenticatedUser } from '../_s
 
 type RefundStatus = 'PENDING' | 'SUCCEEDED' | 'FAILED' | 'CANCELED';
 
+const stripeSecretKey = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
+const isSandbox = /^(sk|rk)_test_/.test(stripeSecretKey);
+// In sandbox, Stripe only sends refund-detail emails to addresses linked to
+// the Stripe account, so the customer's checkout email cannot be used.
+const sandboxRefundEmail = Deno.env.get('STRIPE_REFUND_TEST_EMAIL')?.trim() || undefined;
+
 function toRefundStatus(status: Stripe.Refund['status']): RefundStatus {
   switch (status) {
     case 'succeeded':
@@ -40,6 +46,7 @@ Deno.serve(async (req) => {
     log.error('refund-order: STRIPE_SECRET_KEY is not set');
     return errorResponse('Payment is not configured', 500);
   }
+  const stripeClient = stripe;
 
   const user = await getAuthenticatedUser(req);
   if (!user) {
@@ -167,6 +174,16 @@ Deno.serve(async (req) => {
       log.warn('refund-order: could not read payment method details', lookupError);
     }
 
+    if (isSandbox && paymentMethodType && paymentMethodType !== 'card') {
+      if (!sandboxRefundEmail) {
+        return errorResponse(
+          'Sandbox refunds need STRIPE_REFUND_TEST_EMAIL set to an email linked to the Stripe account',
+          409,
+        );
+      }
+      instructionsEmail = sandboxRefundEmail;
+    }
+
     if (paymentMethodType && paymentMethodType !== 'card' && !instructionsEmail) {
       return errorResponse(
         'This payment method needs the customer email to process the refund, but none was found',
@@ -174,68 +191,107 @@ Deno.serve(async (req) => {
       );
     }
 
-    const refund = await stripe.refunds.create(
-      {
-        payment_intent: String(order.stripe_payment_intent_id),
-        reason: 'requested_by_customer',
-        ...(instructionsEmail && paymentMethodType !== 'card'
-          ? { instructions_email: instructionsEmail }
-          : {}),
-        metadata: {
-          tenant_id: order.tenant_id,
-          order_id: order.id,
-          order_number: order.order_number,
-          requested_by: user.id,
-          ...(parsed.data.reason ? { note: parsed.data.reason } : {}),
-        },
-      },
-      {
-        stripeAccount: stripeAccountId,
-        // v2 escapes the cached 4xx from the first attempt; a successful
-        // refund is still replayed for retries with the same key.
-        idempotencyKey: `refund:${order.id}:v2`,
-      },
+    const recordRefund = async (refund: Stripe.Refund) => {
+      const status = toRefundStatus(refund.status);
+      const amount = refund.amount / 100;
+      const currency = refund.currency.toLowerCase();
+
+      const { data: settled, error: settleError } = await admin.rpc('record_order_refund', {
+        p_tenant_id: order.tenant_id,
+        p_order_id: order.id,
+        p_stripe_refund_id: refund.id,
+        p_payment_intent_id: String(order.stripe_payment_intent_id),
+        p_amount: amount,
+        p_currency: currency,
+        p_status: status,
+        p_reason: parsed.data.reason ?? null,
+      });
+
+      if (settleError) {
+        // Stripe already accepted the refund; the webhook settles the database.
+        log.error('refund-order: refund issued but recording failed', settleError);
+      } else {
+        const { error: auditError } = await admin
+          .from('order_refunds')
+          .update({ requested_by: user.id })
+          .eq('stripe_refund_id', refund.id);
+
+        if (auditError) {
+          log.warn('refund-order: could not record the requesting staff member', auditError);
+        }
+      }
+
+      const recorded = Array.isArray(settled) ? settled[0] : settled;
+
+      return jsonResponse({
+        refundId: refund.id,
+        refundStatus: status,
+        amount,
+        currency,
+        orderStatus: recorded?.order_status ?? null,
+        recorded: !settleError,
+      });
+    };
+
+    // Never create a second refund while one is waiting on the customer or
+    // already succeeded. This also makes a retry after a crash safe.
+    const existingRefunds = await stripe.refunds.list(
+      { payment_intent: String(order.stripe_payment_intent_id), limit: 10 },
+      { stripeAccount: stripeAccountId },
+    );
+    const activeRefund = existingRefunds.data.find(
+      (refund) =>
+        refund.status === 'succeeded' ||
+        refund.status === 'pending' ||
+        refund.status === 'requires_action',
     );
 
-    const status = toRefundStatus(refund.status);
-    const amount = refund.amount / 100;
-    const currency = refund.currency.toLowerCase();
-
-    const { data: settled, error: settleError } = await admin.rpc('record_order_refund', {
-      p_tenant_id: order.tenant_id,
-      p_order_id: order.id,
-      p_stripe_refund_id: refund.id,
-      p_payment_intent_id: String(order.stripe_payment_intent_id),
-      p_amount: amount,
-      p_currency: currency,
-      p_status: status,
-      p_reason: parsed.data.reason ?? null,
-    });
-
-    if (settleError) {
-      // Stripe already accepted the refund; the webhook settles the database.
-      log.error('refund-order: refund issued but recording failed', settleError);
-    } else {
-      const { error: auditError } = await admin
-        .from('order_refunds')
-        .update({ requested_by: user.id })
-        .eq('stripe_refund_id', refund.id);
-
-      if (auditError) {
-        log.warn('refund-order: could not record the requesting staff member', auditError);
-      }
+    if (activeRefund) {
+      return await recordRefund(activeRefund);
     }
 
-    const recorded = Array.isArray(settled) ? settled[0] : settled;
+    // The idempotency key is derived from the refund parameters, so two
+    // simultaneous clicks create only one refund. If Stripe cached an error
+    // from an earlier attempt with different configuration, retry once with a
+    // fresh key instead of surfacing that stale error forever.
+    const idempotencyBase = `refund:${order.id}:${Math.round(
+      Number(order.total) * 100,
+    )}:${instructionsEmail ?? 'no-email'}`;
 
-    return jsonResponse({
-      refundId: refund.id,
-      refundStatus: status,
-      amount,
-      currency,
-      orderStatus: recorded?.order_status ?? null,
-      recorded: !settleError,
-    });
+    const createRefund = (idempotencyKey: string) =>
+      stripeClient.refunds.create(
+        {
+          payment_intent: String(order.stripe_payment_intent_id),
+          reason: 'requested_by_customer',
+          ...(instructionsEmail && paymentMethodType !== 'card'
+            ? { instructions_email: instructionsEmail }
+            : {}),
+          metadata: {
+            tenant_id: order.tenant_id,
+            order_id: order.id,
+            order_number: order.order_number,
+            requested_by: user.id,
+            ...(parsed.data.reason ? { note: parsed.data.reason } : {}),
+          },
+        },
+        { stripeAccount: stripeAccountId, idempotencyKey },
+      );
+
+    let refund: Stripe.Refund;
+    try {
+      refund = await createRefund(idempotencyBase);
+    } catch (err) {
+      const type =
+        typeof err === 'object' && err !== null && 'type' in err
+          ? (err as { type?: unknown }).type
+          : undefined;
+      if (type !== 'idempotency_error') throw err;
+
+      log.warn('refund-order: stale idempotency key, retrying with a fresh one');
+      refund = await createRefund(`${idempotencyBase}:${crypto.randomUUID()}`);
+    }
+
+    return await recordRefund(refund);
   } catch (err) {
     log.error('refund-order: Stripe refund failed', err);
     return errorResponse('Payment provider error', 502);
