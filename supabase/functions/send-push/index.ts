@@ -2,11 +2,12 @@ import { corsHeaders, errorResponse, jsonResponse } from '../_shared/cors.ts';
 import { SendPushInputSchema } from '../_shared/dto/push.ts';
 import { log } from '../_shared/log.ts';
 import { sendPushMessage } from '../_shared/push.ts';
-import { createAdminClient, getAuthenticatedUser } from '../_shared/supabase.ts';
+import { createAdminClient, createUserClient, getAuthenticatedUser } from '../_shared/supabase.ts';
 
 /**
- * Platform-only broadcast to one club. Never addresses a global topic: the
- * shared push helper filters devices by `tenant_id`.
+ * Club-only broadcast. The caller must hold SEND_PUSH for the target club;
+ * platform staff have no broadcast capability. The shared push helper filters
+ * devices by `tenant_id`, so one club can never notify another.
  */
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -35,19 +36,23 @@ Deno.serve(async (req) => {
   }
 
   const admin = createAdminClient();
-  const { data: me, error: meError } = await admin.rpc('get_platform_staff_me', {
-    p_profile_id: user.id,
-  });
+  const userClient = createUserClient(req.headers.get('Authorization'));
+  if (!userClient) {
+    return errorResponse('Unauthorized', 401);
+  }
 
-  if (meError) {
-    log.error('send-push: platform lookup failed', meError);
+  const { data: capabilities, error: capabilityError } = await userClient.rpc(
+    'get_my_tenant_capabilities',
+    { p_tenant_id: parsed.data.tenantId },
+  );
+
+  if (capabilityError) {
+    log.error('send-push: capability lookup failed', capabilityError);
     return errorResponse('Failed to check permissions', 500);
   }
 
-  const staff = Array.isArray(me) ? me[0] : me;
-  const permissions: string[] = Array.isArray(staff?.permissions) ? staff.permissions : [];
-  if (!permissions.includes('ONBOARD_TENANT') && !permissions.includes('MANAGE_PLATFORM_STAFF')) {
-    return errorResponse('Forbidden: missing platform app permission', 403);
+  if (!Array.isArray(capabilities) || !capabilities.includes('SEND_PUSH')) {
+    return errorResponse('Forbidden: missing SEND_PUSH capability', 403);
   }
 
   const { data: tenant, error: tenantError } = await admin
