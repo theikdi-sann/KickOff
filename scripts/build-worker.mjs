@@ -129,7 +129,14 @@ async function uploadApk(tenantId, buildId, filePath) {
     },
     body,
   });
-  if (!res.ok) throw new Error(`APK upload ${res.status}: ${await res.text()}`);
+  if (!res.ok) {
+    const text = await res.text();
+    if (res.status === 400 || res.status === 413) {
+      console.warn(`[build] storage rejected the APK (${res.status}); keeping the EAS URL`);
+      return null;
+    }
+    throw new Error(`APK upload ${res.status}: ${text}`);
+  }
   return `${SUPABASE_URL}/storage/v1/object/public/apks/${objectPath}`;
 }
 
@@ -287,11 +294,33 @@ async function buildClub(tenantId) {
     }
     if (!artifactUrl) throw new Error('EAS build did not return an APK');
 
-    console.log(`[build] downloading APK ${artifactUrl}`);
-    const apkPath = path.join(assetDir, `${easBuildId}.apk`);
-    await download(artifactUrl, apkPath);
-    const apkUrl = await uploadApk(tenantId, easBuildId, apkPath);
-    await rm(apkPath, { force: true });
+    console.log(`[build] artifact ready: ${artifactUrl}`);
+
+    // The hosted Storage upload limit is often below an Android APK's size.
+    // Try to mirror small builds into the bucket; keep the EAS URL otherwise.
+    const maxUpload = Number(process.env.APK_UPLOAD_MAX_BYTES ?? 45 * 1024 * 1024);
+    let artifactBytes = null;
+    try {
+      const head = await fetch(artifactUrl, { method: 'HEAD', redirect: 'follow' });
+      artifactBytes = Number(head.headers.get('content-length')) || null;
+    } catch {
+      // Size is optional; try the upload when unknown.
+    }
+
+    let apkUrl = artifactUrl;
+    if (artifactBytes === null || artifactBytes <= maxUpload) {
+      console.log(`[build] downloading APK ${artifactUrl}`);
+      const apkPath = path.join(assetDir, `${easBuildId}.apk`);
+      await download(artifactUrl, apkPath);
+      apkUrl = (await uploadApk(tenantId, easBuildId, apkPath)) ?? artifactUrl;
+      await rm(apkPath, { force: true });
+    } else {
+      console.log(
+        `[build] APK is ${Math.round(artifactBytes / 1048576)} MB, above the ${Math.round(
+          maxUpload / 1048576,
+        )} MB storage limit; keeping the EAS URL`,
+      );
+    }
 
     return { easBuildId, apkUrl, version: app.version };
   } finally {
