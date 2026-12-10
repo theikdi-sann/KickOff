@@ -3,6 +3,7 @@ import { clubCssVariablesFor } from '@kickoff/shared';
 import type { CSSProperties } from 'react';
 import { DashboardShell } from '@/components/dashboard-shell';
 import type { NavItem } from '@/components/portal-nav';
+import { canViewClubOverview } from '@/lib/capabilities';
 import { createClient } from '@/lib/supabase/server';
 
 export default async function ClubLayout({
@@ -52,9 +53,15 @@ export default async function ClubLayout({
   const has = (...codes: (typeof capabilities)[number][]) =>
     codes.some((code) => capabilities.includes(code));
 
+  // Gate-only staff land straight on check-in. Overview exposes revenue,
+  // orders and staffing, so it is limited to back-office capabilities.
+  const canViewOverview = canViewClubOverview(capabilities);
+
   const base = `/club/${slug}`;
   const clubNavItems: NavItem[] = [
-    { href: base, label: 'Overview', exact: true, icon: 'dashboard', section: 'Club' },
+    ...(canViewOverview
+      ? [{ href: base, label: 'Overview', exact: true, icon: 'dashboard' as const, section: 'Club' }]
+      : []),
     ...(has('MANAGE_STAFF')
       ? [{ href: `${base}/staff`, label: 'Staff & Roles', icon: 'users' as const, section: 'Club' }]
       : []),

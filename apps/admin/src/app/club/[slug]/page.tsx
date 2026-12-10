@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import {
   CalendarDays,
   ReceiptText,
@@ -7,6 +7,7 @@ import {
   Users,
 } from 'lucide-react';
 import { Badge, Card, CardHeader, EmptyState, PageHeader, StatCard } from '@/components/ui';
+import { canViewClubOverview } from '@/lib/capabilities';
 import { createClient } from '@/lib/supabase/server';
 
 function formatMoney(value: number, currency: string) {
@@ -41,6 +42,17 @@ export default async function ClubDashboardPage({
     .maybeSingle();
 
   if (!tenant) notFound();
+
+  const { data: capabilities } = await supabase.rpc('get_my_tenant_capabilities', {
+    p_tenant_id: tenant.id,
+  });
+
+  const caps = Array.isArray(capabilities) ? capabilities : [];
+
+  if (!canViewClubOverview(caps)) {
+    const canScan = caps.includes('SCAN_TICKETS') || caps.includes('OVERRIDE_CHECKIN');
+    redirect(canScan ? `/club/${slug}/checkin` : '/unauthorized');
+  }
 
   const now = new Date().toISOString();
   const [{ data: nextMatches }, { data: orders }, { count: staffCount }, { count: venueCount }] =

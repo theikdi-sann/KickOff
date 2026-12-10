@@ -134,12 +134,12 @@ WHERE c.is_active
   AND c.capability_code <> 'MANAGE_STAFF'
 ON CONFLICT (role_id, capability_id) DO NOTHING;
 
--- Scanner: check-in and order visibility only.
+-- Scanner: gate check-in only. No order, revenue or back-office access.
 INSERT INTO public.role_capabilities (role_id, capability_id)
 SELECT 'd0000000-0000-4000-8000-000000000032', c.id
 FROM public.capabilities c
 WHERE c.is_active
-  AND c.capability_code IN ('SCAN_TICKETS', 'VIEW_ORDERS')
+  AND c.capability_code = 'SCAN_TICKETS'
 ON CONFLICT (role_id, capability_id) DO NOTHING;
 
 -- ---------------------------------------------------------------------------

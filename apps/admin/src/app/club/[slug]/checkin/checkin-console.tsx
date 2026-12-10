@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { QrScanner } from './qr-scanner';
 
 type MatchOption = {
   id: string;
@@ -41,6 +42,63 @@ const resultLabels: Record<string, string> = {
   INVALID_STATUS: 'Ticket is not valid for entry',
 };
 
+/**
+ * Normalise whatever the camera read. The fan pass encodes the raw token, but
+ * a QR could also hold a deep link. We only strip obvious URL wrapping and let
+ * the server reject unknown values so all ticket validation stays in the RPC.
+ */
+function normaliseToken(raw: string): string {
+  const value = raw.trim();
+  if (!value) return '';
+
+  try {
+    const url = new URL(value);
+    const fromQuery =
+      url.searchParams.get('token') ?? url.searchParams.get('qr');
+    if (fromQuery?.trim()) return fromQuery.trim();
+
+    const last = url.pathname.split('/').filter(Boolean).pop();
+    if (last) return decodeURIComponent(last);
+  } catch {
+    // Not a URL — treat as a raw token.
+  }
+
+  return value;
+}
+
+function playFeedback(scanResult: string) {
+  const success = scanResult === 'VALID_ENTRY' || scanResult === 'OVERRIDE_ENTRY';
+
+  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+    try {
+      navigator.vibrate(success ? 80 : [60, 60, 60]);
+    } catch {
+      // Vibration is best-effort only.
+    }
+  }
+
+  try {
+    const AudioCtor =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioCtor) return;
+
+    const context = new AudioCtor();
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = 'sine';
+    oscillator.frequency.value = success ? 880 : 220;
+    gain.gain.value = 0.08;
+    oscillator.connect(gain).connect(context.destination);
+    oscillator.start();
+    oscillator.stop(context.currentTime + (success ? 0.14 : 0.3));
+    oscillator.onended = () => void context.close();
+  } catch {
+    // Audio is best-effort only.
+  }
+}
+
 export function CheckinConsole({
   tenantId,
   canOverride,
@@ -63,6 +121,9 @@ export function CheckinConsole({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ result: string; scannedAt: string } | null>(null);
+  const [cameraActive, setCameraActive] = useState(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const loadingRef = useRef(false);
 
   const matchAssignments = useMemo(
     () => assignments.filter((assignment) => assignment.matchId === matchId),
@@ -85,35 +146,61 @@ export function CheckinConsole({
     }
   }, [availableGates, gateId]);
 
-  async function handleScan(e: React.FormEvent) {
-    e.preventDefault();
+  // Changing the match or gate invalidates any previous scan and stops the
+  // camera so the operator never scans against the wrong context.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset scan context when the selection changes
+    setCameraActive(false);
+    setCameraError(null);
+    setResult(null);
+    setError(null);
+  }, [matchId, gateId]);
+
+  // Release the camera when the tab is backgrounded.
+  useEffect(() => {
+    if (!cameraActive) return;
+
+    function handleVisibility() {
+      if (document.visibilityState === 'hidden') setCameraActive(false);
+    }
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, [cameraActive]);
+
+  async function submitToken(rawToken: string): Promise<boolean> {
+    if (loadingRef.current) return false;
+
     setError(null);
     setResult(null);
 
     if (!matchId) {
       setError('Select a match.');
-      return;
+      return false;
     }
     if (!gateId) {
       setError('Select an assigned gate.');
-      return;
+      return false;
     }
-    if (!token.trim()) {
+
+    const cleaned = normaliseToken(rawToken);
+    if (!cleaned) {
       setError('Enter or scan a ticket token.');
-      return;
+      return false;
     }
     if (isOverride && !reason.trim()) {
       setError('An override reason is required.');
-      return;
+      return false;
     }
 
+    loadingRef.current = true;
     setLoading(true);
     try {
       const supabase = createClient();
       const { data, error: rpcError } = await supabase.rpc('scan_ticket_by_token', {
         p_tenant_id: tenantId,
         p_match_id: matchId,
-        p_qr_token: token.trim(),
+        p_qr_token: cleaned,
         p_gate_id: gateId,
         p_is_override: isOverride,
         p_override_reason: isOverride ? reason.trim() : undefined,
@@ -121,27 +208,55 @@ export function CheckinConsole({
 
       if (rpcError) {
         setError(rpcError.message);
-        return;
+        playFeedback('ERROR');
+        return false;
       }
 
       const row = Array.isArray(data) ? data[0] : data;
       if (!row) {
         setError('Scan returned no result.');
-        return;
+        playFeedback('ERROR');
+        return false;
       }
 
       setResult({ result: row.scan_result, scannedAt: row.scanned_at });
       setToken('');
       setReason('');
       setIsOverride(false);
+      playFeedback(row.scan_result);
       router.refresh();
+      return true;
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Scan failed.');
+      playFeedback('ERROR');
+      return false;
     } finally {
+      loadingRef.current = false;
       setLoading(false);
     }
   }
 
+  async function handleManualScan(e: React.FormEvent) {
+    e.preventDefault();
+    await submitToken(token);
+  }
+
+  async function handleDecoded(text: string) {
+    // Stop the camera immediately so one activation produces one scan request.
+    setCameraActive(false);
+    await submitToken(text);
+  }
+
+  function startCamera() {
+    setCameraError(null);
+    setError(null);
+    setResult(null);
+    setCameraActive(true);
+  }
+
   const selectedMatch = matches.find((match) => match.id === matchId);
   const hasAssignment = matchAssignments.length > 0;
+  const canUseCamera = Boolean(matchId && gateId && hasAssignment);
 
   return (
     <section className="panel space-y-4 p-5">
@@ -189,12 +304,58 @@ export function CheckinConsole({
         </p>
       )}
 
-      <form onSubmit={handleScan} className="space-y-3">
+      {hasAssignment && (
+        <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="text-sm font-semibold text-slate-800">Camera scanner</div>
+              <div className="text-xs text-slate-500">
+                Point the camera at the fan&apos;s pass QR. One scan is read per activation.
+              </div>
+            </div>
+            {cameraActive ? (
+              <button
+                type="button"
+                onClick={() => setCameraActive(false)}
+                className="btn-ghost"
+              >
+                Stop camera
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={startCamera}
+                disabled={!canUseCamera || loading}
+                className="btn-ghost"
+              >
+                {result ? 'Scan next' : 'Start camera'}
+              </button>
+            )}
+          </div>
+
+          {cameraActive && (
+            <QrScanner
+              onDecode={(text) => void handleDecoded(text)}
+              onError={(message) => {
+                setCameraError(message);
+                setCameraActive(false);
+              }}
+            />
+          )}
+
+          {cameraError && (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              {cameraError}
+            </p>
+          )}
+        </div>
+      )}
+
+      <form onSubmit={handleManualScan} className="space-y-3">
         <div>
           <label className="label">Ticket QR token</label>
           <input
             type="text"
-            autoFocus
             autoComplete="off"
             value={token}
             onChange={(e) => setToken(e.target.value)}
@@ -225,15 +386,19 @@ export function CheckinConsole({
           </div>
         )}
 
-        {error && <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+        {error && (
+          <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {error}
+          </p>
+        )}
 
         {result && (
           <div
-            className={`rounded-xl border border-slate-200 p-3 text-sm ${
+            className={`rounded-xl border border-slate-200 p-4 text-base ${
               resultStyles[result.result] ?? 'border-neutral-300 bg-slate-50'
             }`}
           >
-            <div className="font-semibold">
+            <div className="text-lg font-bold">
               {resultLabels[result.result] ?? result.result}
             </div>
             <div className="text-xs opacity-80">
