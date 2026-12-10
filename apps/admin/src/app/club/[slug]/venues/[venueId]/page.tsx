@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { CreateGateForm, CreateZoneForm } from './venue-forms';
+import { CreateGateForm, CreateZoneForm, EditZoneForm } from './venue-forms';
 import { SeatManager } from './seat-manager';
 
 export default async function VenueDetailPage({
@@ -60,11 +60,15 @@ export default async function VenueDetailPage({
   const seatCountByZone = new Map(
     (seatCounts ?? []).map((row) => [row.zone_id, Number(row.seat_count)]),
   );
+  const activeCountByZone = new Map(
+    (seatCounts ?? []).map((row) => [row.zone_id, Number(row.active_count)]),
+  );
   const seatZoneOptions = zones.map((zone) => ({
     id: zone.id,
     name: zone.name,
     capacity: zone.capacity,
     seatCount: seatCountByZone.get(zone.id) ?? 0,
+    activeCount: activeCountByZone.get(zone.id) ?? 0,
   }));
 
   return (
@@ -91,26 +95,62 @@ export default async function VenueDetailPage({
                 <th className="px-4 py-2 font-medium">Name</th>
                 <th className="px-4 py-2 font-medium">Type</th>
                 <th className="px-4 py-2 font-medium">Capacity</th>
-                <th className="px-4 py-2 font-medium">Seats</th>
+                <th className="px-4 py-2 font-medium">Active seats</th>
+                <th className="px-4 py-2 font-medium">Seats left</th>
                 <th className="px-4 py-2 font-medium">Gates</th>
+                <th className="px-4 py-2 font-medium" />
               </tr>
             </thead>
             <tbody >
-              {zones.map((zone) => (
-                <tr key={zone.id}>
-                  <td className="px-4 py-2 font-mono text-xs">{zone.code ?? '—'}</td>
-                  <td className="px-4 py-2 font-medium">{zone.name}</td>
-                  <td className="px-4 py-2 text-xs">{zone.zone_type}</td>
-                  <td className="px-4 py-2">{zone.capacity?.toLocaleString() ?? '—'}</td>
-                  <td className="px-4 py-2">
-                    {(seatCountByZone.get(zone.id) ?? 0).toLocaleString()}
-                  </td>
-                  <td className="px-4 py-2">{zone.gates?.length ?? 0}</td>
-                </tr>
-              ))}
+              {zones.map((zone) => {
+                const active = activeCountByZone.get(zone.id) ?? 0;
+                const remaining = zone.capacity === null ? null : zone.capacity - active;
+                return (
+                  <tr key={zone.id}>
+                    <td className="px-4 py-2 font-mono text-xs">{zone.code ?? '—'}</td>
+                    <td className="px-4 py-2 font-medium">{zone.name}</td>
+                    <td className="px-4 py-2 text-xs">{zone.zone_type}</td>
+                    <td className="px-4 py-2">
+                      {zone.capacity?.toLocaleString() ?? 'Unlimited'}
+                    </td>
+                    <td className="px-4 py-2">
+                      {active.toLocaleString()}
+                      {(seatCountByZone.get(zone.id) ?? 0) > active && (
+                        <span className="ml-1 text-xs text-slate-400">
+                          ({(seatCountByZone.get(zone.id) ?? 0).toLocaleString()} total)
+                        </span>
+                      )}
+                    </td>
+                    <td className={`px-4 py-2 ${remaining !== null && remaining < 0 ? 'font-medium text-red-600' : ''}`}>
+                      {remaining === null
+                        ? 'Unlimited'
+                        : remaining >= 0
+                          ? remaining.toLocaleString()
+                          : `${Math.abs(remaining).toLocaleString()} over`}
+                    </td>
+                    <td className="px-4 py-2">{zone.gates?.length ?? 0}</td>
+                    <td className="px-4 py-2">
+                      {canManageVenues && (
+                        <EditZoneForm
+                          tenantId={tenant.id}
+                          venueId={venue.id}
+                          zone={{
+                            id: zone.id,
+                            name: zone.name,
+                            code: zone.code,
+                            zoneType: zone.zone_type,
+                            capacity: zone.capacity,
+                            activeSeatCount: active,
+                          }}
+                        />
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
               {zones.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-3 text-sm text-slate-500">
+                  <td colSpan={8} className="px-4 py-3 text-sm text-slate-500">
                     No zones yet.
                   </td>
                 </tr>

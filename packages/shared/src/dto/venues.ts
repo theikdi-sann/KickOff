@@ -23,10 +23,36 @@ export const CreateZoneInputSchema = z.object({
     .min(1, 'Zone code is required')
     .max(20),
   zoneType: z.enum(['SEATED', 'GENERAL_ADMISSION']),
-  capacity: z.coerce.number().int().positive('Capacity must be greater than 0'),
+  capacity: z.coerce.number().int().min(0, 'Capacity cannot be negative'),
 });
 
 export type CreateZoneInput = z.infer<typeof CreateZoneInputSchema>;
+
+/**
+ * Edit an existing zone. `capacity: null` means unlimited; 0 means the zone
+ * allows no active seats. The database rejects a capacity below the zone's
+ * current active seat count.
+ */
+export const UpdateZoneInputSchema = z.object({
+  tenantId: z.string().uuid('Invalid tenant ID'),
+  venueId: z.string().uuid('Invalid venue ID'),
+  zoneId: z.string().uuid('Invalid zone ID'),
+  name: z.string().trim().min(1, 'Zone name is required').max(80),
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .min(1, 'Zone code is required')
+    .max(20),
+  zoneType: z.enum(['SEATED', 'GENERAL_ADMISSION']),
+  capacity: z
+    .number()
+    .int()
+    .min(0, 'Capacity cannot be negative')
+    .nullable(),
+});
+
+export type UpdateZoneInput = z.infer<typeof UpdateZoneInputSchema>;
 
 export const CreateGateInputSchema = z.object({
   tenantId: z.string().uuid('Invalid tenant ID'),
@@ -80,3 +106,28 @@ export const GenerateSeatsInputSchema = z
   );
 
 export type GenerateSeatsInput = z.infer<typeof GenerateSeatsInputSchema>;
+
+/** Per-seat edit. Row and number stay fixed; label, type and active can change. */
+export const UpdateSeatInputSchema = z.object({
+  tenantId: z.string().uuid('Invalid tenant ID'),
+  seatId: z.string().uuid('Invalid seat ID'),
+  seatLabel: z.string().trim().min(1, 'Seat label is required').max(40),
+  seatType: SeatTypeSchema,
+  isActive: z.boolean(),
+});
+
+export type UpdateSeatInput = z.infer<typeof UpdateSeatInputSchema>;
+
+/** One bulk change applied to a selection of seats in the same zone. */
+export const UpdateSeatsBulkInputSchema = z
+  .object({
+    tenantId: z.string().uuid('Invalid tenant ID'),
+    seatIds: z.array(z.string().uuid()).min(1, 'Select at least one seat'),
+    seatType: SeatTypeSchema.optional(),
+    isActive: z.boolean().optional(),
+  })
+  .refine((input) => input.seatType !== undefined || input.isActive !== undefined, {
+    message: 'Choose a seat type or status to apply',
+  });
+
+export type UpdateSeatsBulkInput = z.infer<typeof UpdateSeatsBulkInputSchema>;
