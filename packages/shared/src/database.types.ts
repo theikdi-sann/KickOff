@@ -778,6 +778,9 @@ isOneToOne: false
             "add_club_staff_atomic":
 { Args: { "p_full_name": string,"p_granted_by_staff_id": string,"p_phone": string,"p_profile_id": string,"p_role_ids": (string)[],"p_tenant_id": string }; Returns: string
                            },
+"admin_match_seat_map":
+{ Args: { "p_match_id": string,"p_tenant_id": string }; Returns: Json
+                           },
 "attach_payment_intent":
 { Args: { "p_order_id": string,"p_payment_intent_id": string }; Returns: {
               "order_id": string,"order_status": Database["public"]['Enums']["order_status"],"stripe_payment_intent_id": string

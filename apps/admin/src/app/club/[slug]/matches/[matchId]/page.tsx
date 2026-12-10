@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { MatchStatusButton, ZonePriceRow } from './match-controls';
 import { GateAssignments } from './gate-assignments';
+import { MatchSeatSales } from './match-seat-sales';
 
 export default async function MatchDetailPage({
   params,
@@ -169,6 +170,20 @@ export default async function MatchDetailPage({
             </table>
           </div>
         )}
+      </section>
+
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-base font-semibold text-slate-900">Seat Sales</h2>
+          <p className="text-sm text-slate-500">
+            Read-only live seat map with running revenue and profit for this match.
+          </p>
+        </div>
+        <MatchSeatSales
+          tenantId={tenant.id}
+          matchId={match.id}
+          hasVenue={Boolean(match.venue_id)}
+        />
       </section>
 
       <section className="space-y-3">
