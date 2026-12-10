@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Animated, PanResponder, Pressable, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ChevronRight, Lock, RotateCw, ShieldCheck, Send } from 'lucide-react-native';
+import { ChevronRight, DoorOpen, Lock, RotateCw, ShieldCheck, Send } from 'lucide-react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { formatMatchDate, formatMatchTime } from '@kickoff/shared';
-import type { MatchPass } from '@/lib/queries/tickets';
+import { ticketGateLabel, type MatchPass } from '@/lib/queries/tickets';
 import { AppText, Pill } from '@/components/ui';
 import { colors, radii } from '@/lib/theme';
 
@@ -39,6 +39,9 @@ export function MatchdayPassCard({
     valid: string;
     seat: string;
     row: string;
+    zone: string;
+    gate: string;
+    gateUnassigned: string;
   };
 }) {
   const [revealed, setRevealed] = useState(false);
@@ -105,28 +108,40 @@ export function MatchdayPassCard({
 
       <View style={styles.body}>
         <View style={[styles.seatStrip, { backgroundColor: accentSoft }]}>
-          <View style={styles.seatBlock}>
-            <AppText variant="caption" color={accentText}>
-              {labels.seat.toUpperCase()}
-            </AppText>
-            <AppText variant="h3" color={accentText}>
-              {pass.seat.seatLabel ?? '—'}
-            </AppText>
+          <View style={styles.seatBlocks}>
+            <View style={styles.seatBlock}>
+              <AppText variant="caption" color={accentText}>
+                {labels.seat.toUpperCase()}
+              </AppText>
+              <AppText variant="h3" color={accentText}>
+                {pass.seat.seatLabel ?? '—'}
+              </AppText>
+            </View>
+            <View style={styles.seatBlock}>
+              <AppText variant="caption" color={accentText}>
+                {labels.row.toUpperCase()}
+              </AppText>
+              <AppText variant="h3" color={accentText}>
+                {pass.seat.rowLabel ?? '—'}
+              </AppText>
+            </View>
+            <View style={styles.seatBlock}>
+              <AppText variant="caption" color={accentText}>
+                {labels.zone.toUpperCase()}
+              </AppText>
+              <AppText variant="small" color={accentText} numberOfLines={1}>
+                {pass.zoneName ?? '—'}
+              </AppText>
+            </View>
           </View>
-          <View style={styles.seatBlock}>
+
+          <View style={styles.gateRow}>
+            <DoorOpen size={14} color={accentText} />
             <AppText variant="caption" color={accentText}>
-              {labels.row.toUpperCase()}
+              {labels.gate.toUpperCase()}
             </AppText>
-            <AppText variant="h3" color={accentText}>
-              {pass.seat.rowLabel ?? '—'}
-            </AppText>
-          </View>
-          <View style={styles.seatBlock}>
-            <AppText variant="caption" color={accentText}>
-              ORDER
-            </AppText>
-            <AppText variant="small" color={accentText} numberOfLines={1}>
-              {pass.orderNumber}
+            <AppText variant="small" color={accentText} numberOfLines={1} style={styles.gateValue}>
+              {ticketGateLabel(pass.gates) || labels.gateUnassigned}
             </AppText>
           </View>
         </View>
@@ -211,13 +226,25 @@ const styles = StyleSheet.create({
   headerTitle: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   body: { padding: 14, gap: 12 },
   seatStrip: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
     borderRadius: 14,
     padding: 12,
+    gap: 10,
+  },
+  seatBlocks: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     gap: 8,
   },
   seatBlock: { flex: 1, gap: 2 },
+  gateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(0,0,0,0.08)',
+    paddingTop: 8,
+  },
+  gateValue: { flexShrink: 1 },
   track: {
     height: 52,
     borderRadius: radii.pill,

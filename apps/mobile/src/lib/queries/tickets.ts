@@ -11,6 +11,12 @@ export interface TicketSeat {
   seatNumber: number | null;
 }
 
+export interface TicketGate {
+  id: string;
+  name: string;
+  code: string | null;
+}
+
 export interface MatchPass {
   ticketId: string;
   ticketStatus: TicketStatus;
@@ -28,6 +34,15 @@ export interface MatchPass {
   venueName: string;
   venueCity: string;
   seat: TicketSeat;
+  zoneId: string | null;
+  zoneName: string | null;
+  /** Every gate attached to the seat's zone; the fan may use any of them. */
+  gates: TicketGate[];
+}
+
+/** "NG-1, NG-2" — code when present, otherwise the gate name. */
+export function ticketGateLabel(gates: TicketGate[]): string {
+  return gates.map((gate) => gate.code?.trim() || gate.name).join(', ');
 }
 
 export interface OrderSummary {
@@ -66,9 +81,22 @@ interface VenueRow {
 
 interface SeatRow {
   id: string;
+  zone_id: string;
   seat_label: string;
   row_label: string;
   seat_number: number;
+}
+
+interface ZoneRow {
+  id: string;
+  name: string;
+}
+
+interface GateRow {
+  id: string;
+  name: string;
+  code: string | null;
+  zone_id: string;
 }
 
 interface TicketRow {
@@ -102,6 +130,10 @@ function seatOf(seatId: string, seats: Map<string, SeatRow>): TicketSeat {
   };
 }
 
+function zoneIdOf(seatId: string, seats: Map<string, SeatRow>): string | null {
+  return seats.get(seatId)?.zone_id ?? null;
+}
+
 /** Fetch the shared lookups (matches, venues, seats) for a set of tickets. */
 async function loadLookups(tickets: TicketRow[]) {
   const matchIds = [...new Set(tickets.map((ticket) => ticket.match_id))];
@@ -118,7 +150,7 @@ async function loadLookups(tickets: TicketRow[]) {
       ? Promise.resolve({ data: [] as SeatRow[], error: null })
       : supabase
           .from('seats')
-          .select('id,seat_label,row_label,seat_number')
+          .select('id,zone_id,seat_label,row_label,seat_number')
           .in('id', seatIds),
   ]);
 
@@ -154,7 +186,42 @@ async function loadLookups(tickets: TicketRow[]) {
     ),
   );
 
-  return { matches, seats, venues };
+  // Zone + gates for the seats above. Both are scoped by RLS to zones/gates on
+  // the caller's own tickets, so this cannot widen what a fan may read.
+  const zoneIds = [
+    ...new Set([...seats.values()].map((seat) => seat.zone_id).filter(Boolean)),
+  ];
+
+  const [zonesResult, gatesResult] = await Promise.all([
+    zoneIds.length === 0
+      ? Promise.resolve({ data: [] as ZoneRow[], error: null })
+      : supabase.from('zones').select('id,name').in('id', zoneIds),
+    zoneIds.length === 0
+      ? Promise.resolve({ data: [] as GateRow[], error: null })
+      : supabase
+          .from('gates')
+          .select('id,name,code,zone_id')
+          .in('zone_id', zoneIds)
+          .order('name', { ascending: true }),
+  ]);
+
+  if (zonesResult.error) throw new Error(zonesResult.error.message);
+  if (gatesResult.error) throw new Error(gatesResult.error.message);
+
+  const zones = new Map<string, ZoneRow>(
+    ((zonesResult.data ?? []) as ZoneRow[]).map(
+      (zone): [string, ZoneRow] => [zone.id, zone],
+    ),
+  );
+
+  const gatesByZone = new Map<string, TicketGate[]>();
+  for (const gate of (gatesResult.data ?? []) as GateRow[]) {
+    const list = gatesByZone.get(gate.zone_id) ?? [];
+    list.push({ id: gate.id, name: gate.name, code: gate.code });
+    gatesByZone.set(gate.zone_id, list);
+  }
+
+  return { matches, seats, venues, zones, gatesByZone };
 }
 
 /** The fan's live passes: valid or already checked-in tickets. */
@@ -191,6 +258,8 @@ export function useMyTickets() {
           const order = orders.get(ticket.order_id);
           if (!match || !order) return null;
           const venue = match.venue_id ? lookups.venues.get(match.venue_id) : undefined;
+          const zoneId = zoneIdOf(ticket.seat_id, lookups.seats);
+          const zone = zoneId ? lookups.zones.get(zoneId) : undefined;
           return {
             ticketId: ticket.id,
             ticketStatus: ticket.status,
@@ -208,6 +277,9 @@ export function useMyTickets() {
             venueName: venue?.name ?? '',
             venueCity: venue?.city ?? '',
             seat: seatOf(ticket.seat_id, lookups.seats),
+            zoneId,
+            zoneName: zone?.name ?? null,
+            gates: zoneId ? lookups.gatesByZone.get(zoneId) ?? [] : [],
           };
         })
         .filter((pass): pass is MatchPass => pass !== null)
@@ -247,6 +319,8 @@ export function useMyTicket(ticketId: string | undefined) {
       const match = lookups.matches.get(row.match_id);
       if (!match) return null;
       const venue = match.venue_id ? lookups.venues.get(match.venue_id) : undefined;
+      const zoneId = zoneIdOf(row.seat_id, lookups.seats);
+      const zone = zoneId ? lookups.zones.get(zoneId) : undefined;
 
       return {
         ticketId: row.id,
@@ -265,6 +339,9 @@ export function useMyTicket(ticketId: string | undefined) {
         venueName: venue?.name ?? '',
         venueCity: venue?.city ?? '',
         seat: seatOf(row.seat_id, lookups.seats),
+        zoneId,
+        zoneName: zone?.name ?? null,
+        gates: zoneId ? lookups.gatesByZone.get(zoneId) ?? [] : [],
       };
     },
   });

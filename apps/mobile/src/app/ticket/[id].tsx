@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { CalendarDays, Clock, MapPin } from 'lucide-react-native';
+import { CalendarDays, Clock, DoorOpen, Layers, MapPin } from 'lucide-react-native';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import {
@@ -22,7 +22,7 @@ import {
 } from '@/components/ui';
 import { useTenantDisplay } from '@/lib/display';
 import { useTranslator } from '@/lib/i18n';
-import { useMyTicket } from '@/lib/queries/tickets';
+import { ticketGateLabel, useMyTicket } from '@/lib/queries/tickets';
 import { colors, radii, shadow } from '@/lib/theme';
 
 export default function TicketScreen() {
@@ -108,6 +108,16 @@ export default function TicketScreen() {
                 <MetaRow
                   icon={<MapPin size={15} color={colors.muted} />}
                   text={[pass.venueName, pass.venueCity].filter(Boolean).join(', ')}
+                />
+                <MetaRow
+                  icon={<Layers size={15} color={colors.muted} />}
+                  text={`${t('ZONE')}: ${pass.zoneName ?? '—'}`}
+                />
+                <MetaRow
+                  icon={<DoorOpen size={15} color={colors.muted} />}
+                  text={`${t('GATE')}: ${
+                    pass.gates.length > 0 ? ticketGateLabel(pass.gates) : t('Not assigned')
+                  }`}
                 />
               </View>
 

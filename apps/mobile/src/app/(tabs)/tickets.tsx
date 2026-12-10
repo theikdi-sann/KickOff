@@ -95,6 +95,9 @@ export default function TicketsScreen() {
                   valid: t('VALID'),
                   seat: t('Seat'),
                   row: t('Row'),
+                  zone: t('ZONE'),
+                  gate: t('GATE'),
+                  gateUnassigned: t('Not assigned'),
                 }}
               />
             ))}

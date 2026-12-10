@@ -175,6 +175,8 @@ export const th: Record<string, string> = {
   'SEAT': 'เก้าอี้',
   'SEATS': 'ที่นั่ง',
   'ZONE': 'โซน',
+  'GATE': 'ประตู',
+  'Not assigned': 'ยังไม่กำหนด',
   'FREE': 'ฟรี',
   'FROM': 'เริ่มที่',
   'Available': 'ว่าง',
