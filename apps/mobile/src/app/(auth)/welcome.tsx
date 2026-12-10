@@ -1,36 +1,51 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowRight, CalendarDays, QrCode, ShieldCheck, Sparkles } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { CLUB_TAGLINE } from '@kickoff/shared';
+import { withAlpha } from '@kickoff/shared';
 import { AppText, LiveTag, PrimaryButton } from '@/components/ui';
+import { ClubLogo } from '@/components/ClubLogo';
+import { useClubTheme } from '@/lib/club-theme';
+import { useClub, clubDisplayName, clubVenueLine } from '@/lib/display';
 import { useTranslator } from '@/lib/i18n';
 import { colors, radii, shadow } from '@/lib/theme';
 
 export default function WelcomeScreen() {
   const t = useTranslator();
   const router = useRouter();
+  const club = useClub();
+  const theme = useClubTheme();
+  const name = clubDisplayName(club.data);
+  const venueLine = clubVenueLine(club.data);
+  const venueName = club.data?.home_venue_name ?? null;
+  const venueCity = club.data?.home_venue_city ?? null;
+
+  const subtitle = venueLine
+    ? t('The official home of {club} match days at {venue}.', {
+        club: name,
+        venue: venueLine,
+      })
+    : t('The official home of {club} match days.', { club: name });
 
   return (
     <LinearGradient colors={[colors.night, colors.nightMid, colors.night]} locations={[0, 0.55, 1]} style={styles.flex}>
       <StatusBar style="light" />
       <View style={styles.pitchLineOne} />
       <View style={styles.pitchLineTwo} />
-      <View style={styles.circle} />
+      <View style={[styles.circle, { backgroundColor: withAlpha(theme.primary, 0.14) }]} />
       <SafeAreaView style={styles.flex}>
         <View style={styles.header}>
           <View style={styles.brandRow}>
-            <Image
-              source={require('../../../assets/images/brand-mark.png')}
-              style={styles.logo}
-              resizeMode="contain"
-              accessibilityIgnoresInvertColors
-            />
-            <View>
-              <AppText variant="h2" color="#FFFFFF" style={styles.brand}>{t('KICKOFF')}</AppText>
-              <AppText variant="caption" color={colors.nightMuted} style={styles.est}>{t('EST. 2026 · BANGKOK')}</AppText>
+            <ClubLogo size={40} radius={12} />
+            <View style={styles.brandText}>
+              <AppText variant="h2" color="#FFFFFF" style={styles.brand} numberOfLines={1}>
+                {name}
+              </AppText>
+              <AppText variant="caption" color={colors.nightMuted} style={styles.est} numberOfLines={1}>
+                {venueLine ?? t('OFFICIAL CLUB APP')}
+              </AppText>
             </View>
           </View>
           <LiveTag dark />
@@ -40,35 +55,39 @@ export default function WelcomeScreen() {
           <View style={styles.eyebrow}>
             <Sparkles size={12} color={colors.accent} />
             <AppText variant="caption" color={colors.accent}>
-              THE 2026/27 SEASON
+              {t('OFFICIAL CLUB APP')}
             </AppText>
           </View>
           <AppText variant="display" color="#FFFFFF" style={styles.headline}>
             {t('MATCH DAY')}{'\n'}{t('STARTS HERE.')}
           </AppText>
           <AppText variant="body" color={colors.nightMuted} style={styles.sub}>
-            {CLUB_TAGLINE} Pick your exact seat, pay securely, and carry your pass in your pocket.
+            {subtitle}
           </AppText>
 
-          <View style={styles.pass}>
+          <View style={[styles.pass, { borderColor: withAlpha(theme.primaryBright, 0.35) }]}>
             <LinearGradient
-              colors={['rgba(22,163,74,0.3)', 'rgba(7,19,13,0.1)']}
+              colors={[withAlpha(theme.primary, 0.5), 'rgba(7,19,13,0.1)']}
               style={StyleSheet.absoluteFill}
             />
             <View style={styles.passTop}>
-              <View>
+              <View style={styles.passInfo}>
                 <AppText variant="caption" color={colors.nightMuted}>{t('DIGITAL MATCH PASS')}</AppText>
-                <AppText variant="h3" color="#FFFFFF" style={styles.passTitle}>{t('KickOff vs Bangkok Rovers')}</AppText>
+                <AppText variant="h3" color="#FFFFFF" style={styles.passTitle} numberOfLines={1}>
+                  {name}
+                </AppText>
+                {venueLine ? (
+                  <AppText variant="small" color={colors.nightMuted} numberOfLines={1}>
+                    {venueLine}
+                  </AppText>
+                ) : null}
               </View>
-              <View style={styles.qrBox}>
-                <QrCode size={30} color={colors.primaryDark} />
-              </View>
+              <ClubLogo size={52} radius={12} />
             </View>
             <View style={styles.passDivider} />
             <View style={styles.passBottom}>
-              <PassStat label={t('STAND')} value="North" />
-              <PassStat label={t('ROW')} value="C" />
-              <PassStat label={t('SEAT')} value="07" />
+              <PassStat label={t('HOME VENUE')} value={venueName ?? t('To be confirmed')} />
+              <PassStat label={t('CITY')} value={venueCity ?? '—'} />
               <View style={styles.passCheck}>
                 <ShieldCheck size={15} color={colors.accent} />
                 <AppText variant="caption" color={colors.accent} style={styles.passCheckText}>{t('VERIFIED')}</AppText>
@@ -104,11 +123,11 @@ export default function WelcomeScreen() {
 
 function PassStat({ label, value }: { label: string; value: string }) {
   return (
-    <View>
+    <View style={styles.passStat}>
       <AppText variant="caption" color={colors.nightMuted} style={styles.passLabel}>
         {label}
       </AppText>
-      <AppText variant="label" color="#FFFFFF">
+      <AppText variant="label" color="#FFFFFF" numberOfLines={1}>
         {value}
       </AppText>
     </View>
@@ -151,7 +170,6 @@ const styles = StyleSheet.create({
     width: 180,
     height: 180,
     borderRadius: 90,
-    backgroundColor: 'rgba(22,163,74,0.09)',
     left: -70,
     top: 210,
   },
@@ -161,13 +179,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 24,
     paddingTop: 8,
+    gap: 12,
   },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  logo: {
-    width: 58,
-    height: 30,
-  },
-  brand: { letterSpacing: 1.6, lineHeight: 28 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
+  brandText: { flex: 1 },
+  brand: { letterSpacing: 0.4, lineHeight: 28 },
   est: { fontSize: 8, letterSpacing: 1.2 },
   hero: { flex: 1, paddingHorizontal: 24, justifyContent: 'center', paddingBottom: 12 },
   eyebrow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 },
@@ -183,23 +199,17 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(16,35,26,0.72)',
     ...shadow,
   },
-  passTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
-  passTitle: { marginTop: 3, fontSize: 19 },
-  qrBox: {
-    width: 52,
-    height: 52,
-    borderRadius: 12,
-    backgroundColor: '#F8FAFC',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  passTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 },
+  passInfo: { flex: 1 },
+  passTitle: { marginTop: 3, marginBottom: 2, fontSize: 19 },
   passDivider: {
     borderTopWidth: 1,
     borderStyle: 'dashed',
     borderColor: 'rgba(255,255,255,0.14)',
     marginVertical: 14,
   },
-  passBottom: { flexDirection: 'row', alignItems: 'flex-end', gap: 24 },
+  passBottom: { flexDirection: 'row', alignItems: 'flex-end', gap: 16 },
+  passStat: { flexShrink: 1 },
   passLabel: { fontSize: 8, letterSpacing: 1 },
   passCheck: { flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 'auto' },
   passCheckText: { fontSize: 8, letterSpacing: 0.8 },

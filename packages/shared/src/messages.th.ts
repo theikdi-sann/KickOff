@@ -309,6 +309,16 @@ export const th: Record<string, string> = {
   'Already confirmed?': 'ยืนยันแล้วใช่ไหม?',
   'Already have an account?': 'มีบัญชีอยู่แล้ว?',
   'New to KickOff?': 'ใหม่สำหรับ KickOff?',
+  'New to {club}?': 'ใหม่สำหรับ {club}?',
+  'OFFICIAL CLUB APP': 'แอปสโมสรอย่างเป็นทางการ',
+  'The official home of {club} match days at {venue}.':
+    'บ้านอย่างเป็นทางการของวันแข่งขัน {club} ที่ {venue}',
+  'The official home of {club} match days.':
+    'บ้านอย่างเป็นทางการของวันแข่งขัน {club}',
+  'HOME VENUE': 'สนามเหย้า',
+  'CITY': 'เมือง',
+  'To be confirmed': 'รอยืนยัน',
+  'SECURE TICKETS, LIVE GATE VALIDATION': 'บัตรปลอดภัย ตรวจประตูสด',
   'New here?': 'ใหม่ที่นี่?',
   'If an account exists for {email}, a reset link is on its way.':
     'หากมีบัญชีสำหรับ {email} ลิงก์รีเซ็ตกำลังจะไปถึง',

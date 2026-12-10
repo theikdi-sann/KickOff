@@ -17,6 +17,41 @@ export interface ClubRow {
   app_name: string | null;
   app_icon_url: string | null;
   app_primary_color: string | null;
+  /** The club's active home ground, when one is configured. */
+  home_venue_name: string | null;
+  home_venue_city: string | null;
+}
+
+/** What a screen shows for the club: name, crest and home ground. */
+export function clubDisplayName(club: ClubRow | null | undefined): string {
+  const name = club?.app_name?.trim() || club?.name?.trim();
+  return name && name.length > 0 ? name : 'KickOff';
+}
+
+/** Remote crest/icon URL, preferring the app icon over the legacy logo. */
+export function clubLogoUrl(club: ClubRow | null | undefined): string | null {
+  return club?.app_icon_url?.trim() || club?.logo_url?.trim() || null;
+}
+
+/** Up to two initials, used when a crest cannot be shown. */
+export function clubInitials(club: ClubRow | null | undefined): string {
+  const words = clubDisplayName(club)
+    .replace(/[^\p{L}\p{N} ]/gu, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+  const first = words[0];
+  if (!first) return 'K';
+  if (words.length === 1) return first.slice(0, 2).toUpperCase();
+  const second = words[1] ?? '';
+  return `${first.charAt(0)}${second.charAt(0)}`.toUpperCase();
+}
+
+/** "Demo Arena · Bangkok", or the venue name alone, or null. */
+export function clubVenueLine(club: ClubRow | null | undefined): string | null {
+  const name = club?.home_venue_name?.trim();
+  const city = club?.home_venue_city?.trim();
+  if (name && city) return `${name} · ${city}`;
+  return name || null;
 }
 
 /**
@@ -43,7 +78,26 @@ export function useClub() {
 
       if (error) throw new Error(error.message);
       if (!data) throw new Error(`Club "${CLUB_SLUG}" is not active`);
-      return data;
+
+      // Home ground is optional decoration: a missing venue must never stop the
+      // club from loading. Prefer the flagged home/default ground, with a stable
+      // tie-break so the same ground is shown on every launch.
+      const venue = await supabase
+        .from('venues')
+        .select('name,city')
+        .eq('tenant_id', data.id)
+        .eq('status', 'ACTIVE')
+        .order('is_home', { ascending: false })
+        .order('is_default', { ascending: false })
+        .order('created_at', { ascending: true })
+        .limit(1)
+        .maybeSingle();
+
+      return {
+        ...data,
+        home_venue_name: venue.data?.name ?? null,
+        home_venue_city: venue.data?.city ?? null,
+      };
     },
   });
 }

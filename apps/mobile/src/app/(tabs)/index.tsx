@@ -21,7 +21,8 @@ import {
   SectionHeading,
   Skeleton,
 } from '@/components/ui';
-import { useClub, useTenantDisplay } from '@/lib/display';
+import { ClubLogo } from '@/components/ClubLogo';
+import { useClub, useTenantDisplay, clubDisplayName, clubVenueLine } from '@/lib/display';
 import { useClubTheme } from '@/lib/club-theme';
 import { useTranslator } from '@/lib/i18n';
 import { useProfile } from '@/lib/queries/profile';
@@ -36,6 +37,8 @@ export default function HomeScreen() {
   const profileQuery = useProfile();
   const display = useTenantDisplay();
   const club = useClub();
+  const clubName = clubDisplayName(club.data);
+  const venueLine = clubVenueLine(club.data);
   const tenantId = club.data?.id;
   const catalog = useMatchCatalog(tenantId);
   const tickets = useMyTickets();
@@ -51,15 +54,11 @@ export default function HomeScreen() {
       <PageScroll bottom={118}>
         <View style={styles.header}>
           <View style={styles.brandRow}>
-            <View style={[styles.logo, { backgroundColor: theme.primarySoft }]}>
-              <AppText variant="h3" color={theme.primaryStrong} style={styles.logoText}>
-                X
-              </AppText>
-            </View>
-            <View>
-              <AppText variant="h3" style={styles.brand}>{t('KICKOFF')}</AppText>
-              <AppText variant="caption" color={colors.muted} style={styles.brandSub}>
-                {club.data?.name?.toUpperCase() ?? t('MEMBER APP')}
+            <ClubLogo size={38} radius={11} />
+            <View style={styles.brandText}>
+              <AppText variant="h3" style={styles.brand} numberOfLines={1}>{clubName}</AppText>
+              <AppText variant="caption" color={colors.muted} style={styles.brandSub} numberOfLines={1}>
+                {venueLine ?? t('MEMBER APP')}
               </AppText>
             </View>
           </View>
@@ -177,7 +176,7 @@ export default function HomeScreen() {
 
         <View style={styles.footerNote}>
           <AppText variant="caption" color={colors.muted} style={styles.footerText}>
-            {t('KICKOFF · SECURE TICKETS, LIVE GATE VALIDATION')}
+            {clubName} · {t('SECURE TICKETS, LIVE GATE VALIDATION')}
           </AppText>
         </View>
       </PageScroll>
@@ -342,17 +341,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 10,
   },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  logo: {
-    width: 36,
-    height: 36,
-    borderRadius: 11,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoText: { fontSize: 23, lineHeight: 25 },
-  brand: { letterSpacing: 1.4, lineHeight: 25 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 9, flex: 1, marginRight: 12 },
+  brandText: { flex: 1 },
+  brand: { letterSpacing: 0.2, lineHeight: 25 },
   brandSub: { fontSize: 8, letterSpacing: 1.2 },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   iconButton: {

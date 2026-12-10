@@ -12,6 +12,8 @@ import {
 } from 'react-native';
 import { signInSchema } from '@kickoff/shared';
 import { AppText, LiveTag, PrimaryButton } from '@/components/ui';
+import { ClubLogo } from '@/components/ClubLogo';
+import { useClub, clubDisplayName } from '@/lib/display';
 import { useTranslator } from '@/lib/i18n';
 import { useApp } from '@/lib/store';
 import { colors, fonts, radii } from '@/lib/theme';
@@ -25,6 +27,8 @@ export default function LoginScreen() {
   const t = useTranslator();
   const router = useRouter();
   const { signIn, signInDemo } = useApp();
+  const club = useClub();
+  const clubName = clubDisplayName(club.data);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -78,12 +82,8 @@ export default function LoginScreen() {
         </View>
 
         <View style={styles.brandRow}>
-          <View style={styles.logo}>
-            <AppText variant="h2" color={colors.ink}>
-              X
-            </AppText>
-          </View>
-          <AppText variant="h2" style={styles.brand}>{t('KICKOFF')}</AppText>
+          <ClubLogo size={30} radius={9} />
+          <AppText variant="h2" style={styles.brand} numberOfLines={1}>{clubName}</AppText>
         </View>
 
         <AppText variant="display" style={styles.title}>
@@ -164,7 +164,7 @@ export default function LoginScreen() {
 
         <Pressable onPress={() => router.push('/register')} style={styles.registerLink}>
           <AppText variant="small" color={colors.muted}>
-            {t('New to KickOff?')}{' '}
+            {t('New to {club}?', { club: clubName })}{' '}
             <AppText variant="label" color={colors.primary}>{t('Create an account')}</AppText>
           </AppText>
         </Pressable>
@@ -217,15 +217,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 34 },
-  logo: {
-    width: 30,
-    height: 30,
-    borderRadius: 9,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  brand: { letterSpacing: 1.4, fontSize: 22 },
+  brand: { letterSpacing: 0.4, fontSize: 22, flexShrink: 1 },
   title: { marginTop: 26, fontSize: 48, lineHeight: 47 },
   subtitle: { marginTop: 10, maxWidth: 320 },
   form: { marginTop: 28, gap: 16 },
