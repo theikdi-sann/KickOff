@@ -3,12 +3,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Pencil,
+  RotateCcw,
+  Search,
+  X,
+} from 'lucide-react';
+import {
   GenerateSeatsInputSchema,
   SeatTypeSchema,
   UpdateSeatInputSchema,
   UpdateSeatsBulkInputSchema,
   type SeatType,
 } from '@kickoff/shared';
+import { Badge } from '@/components/ui';
 import { createClient } from '@/lib/supabase/client';
 
 type ZoneOption = {
@@ -34,6 +44,8 @@ type SeatDraft = {
   isActive: boolean;
 };
 
+type StatusFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';
+
 const SEAT_TYPE_LABELS: Record<SeatType, string> = {
   STANDARD: 'Standard',
   WHEELCHAIR: 'Wheelchair',
@@ -41,6 +53,8 @@ const SEAT_TYPE_LABELS: Record<SeatType, string> = {
   OBSTRUCTED_VIEW: 'Obstructed view',
   VIP: 'VIP',
 };
+
+const PAGE_SIZES = [25, 50, 100];
 
 export function SeatManager({
   tenantId,
@@ -69,6 +83,15 @@ export function SeatManager({
   const [savingId, setSavingId] = useState<string | null>(null);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkType, setBulkType] = useState<SeatType>('STANDARD');
+
+  // Table view state
+  const [search, setSearch] = useState('');
+  const [rowFilter, setRowFilter] = useState('ALL');
+  const [typeFilter, setTypeFilter] = useState<'ALL' | SeatType>('ALL');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(PAGE_SIZES[0] ?? 25);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const loadSeats = useCallback(async () => {
     if (!zoneId) {
@@ -108,6 +131,7 @@ export function SeatManager({
         ),
       );
       setSelected(new Set());
+      setEditingId(null);
     } finally {
       setSeatsLoading(false);
     }
@@ -123,6 +147,57 @@ export function SeatManager({
   const inactiveCount = seats.length - activeCount;
   const capacity = selectedZone?.capacity ?? null;
   const remaining = capacity === null ? null : capacity - activeCount;
+
+  const rowOptions = useMemo(
+    () =>
+      [...new Set(seats.map((seat) => seat.row_label))].sort((a, b) =>
+        a.localeCompare(b, undefined, { numeric: true }),
+      ),
+    [seats],
+  );
+
+  const filteredSeats = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return seats.filter((seat) => {
+      if (rowFilter !== 'ALL' && seat.row_label !== rowFilter) return false;
+      if (typeFilter !== 'ALL' && seat.seat_type !== typeFilter) return false;
+      if (statusFilter === 'ACTIVE' && !seat.is_active) return false;
+      if (statusFilter === 'INACTIVE' && seat.is_active) return false;
+      if (!query) return true;
+      return (
+        seat.seat_label.toLowerCase().includes(query) ||
+        seat.row_label.toLowerCase().includes(query) ||
+        String(seat.seat_number) === query
+      );
+    });
+  }, [rowFilter, search, seats, statusFilter, typeFilter]);
+
+  const totalFiltered = filteredSeats.length;
+  const totalPages = Math.max(1, Math.ceil(totalFiltered / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const pageStart = (currentPage - 1) * pageSize;
+  const pageSeats = filteredSeats.slice(pageStart, pageStart + pageSize);
+  const filtersActive =
+    search.trim() !== '' ||
+    rowFilter !== 'ALL' ||
+    typeFilter !== 'ALL' ||
+    statusFilter !== 'ALL';
+
+  const pageAllSelected =
+    pageSeats.length > 0 && pageSeats.every((seat) => selected.has(seat.id));
+
+  function resetView() {
+    setPage(1);
+    setEditingId(null);
+  }
+
+  function clearFilters() {
+    setSearch('');
+    setRowFilter('ALL');
+    setTypeFilter('ALL');
+    setStatusFilter('ALL');
+    resetView();
+  }
 
   const preview = useMemo(() => {
     const rows = Number(rowCount);
@@ -249,6 +324,29 @@ export function SeatManager({
     });
   }
 
+  function resetDraft(id: string) {
+    const seat = seats.find((row) => row.id === id);
+    if (!seat) return;
+    setDrafts((current) => ({
+      ...current,
+      [id]: {
+        seatLabel: seat.seat_label,
+        seatType: seat.seat_type,
+        isActive: seat.is_active,
+      },
+    }));
+  }
+
+  function startEdit(seat: SeatRow) {
+    if (editingId && editingId !== seat.id) resetDraft(editingId);
+    setEditingId(seat.id);
+  }
+
+  function cancelEdit(seat: SeatRow) {
+    resetDraft(seat.id);
+    setEditingId(null);
+  }
+
   async function saveSeat(seat: SeatRow) {
     const draft = drafts[seat.id];
     if (!draft) return;
@@ -289,6 +387,7 @@ export function SeatManager({
       }
 
       setSeatNotice(`Saved ${parsed.data.seatLabel}.`);
+      setEditingId(null);
       await loadSeats();
       router.refresh();
     } finally {
@@ -305,11 +404,20 @@ export function SeatManager({
     });
   }
 
-  function toggleAll() {
+  function togglePage() {
     setSelected((current) => {
-      if (current.size === seats.length) return new Set();
-      return new Set(seats.map((seat) => seat.id));
+      const next = new Set(current);
+      if (pageAllSelected) {
+        for (const seat of pageSeats) next.delete(seat.id);
+      } else {
+        for (const seat of pageSeats) next.add(seat.id);
+      }
+      return next;
     });
+  }
+
+  function selectAllFiltered() {
+    setSelected(new Set(filteredSeats.map((seat) => seat.id)));
   }
 
   async function applyBulk(patch: { seatType?: SeatType; isActive?: boolean }) {
@@ -336,18 +444,25 @@ export function SeatManager({
       if (parsed.data.seatType !== undefined) update.seat_type = parsed.data.seatType;
       if (parsed.data.isActive !== undefined) update.is_active = parsed.data.isActive;
 
-      const { error: updateError } = await supabase
-        .from('seats')
-        .update(update)
-        .eq('tenant_id', tenantId)
-        .in('id', parsed.data.seatIds);
+      // Chunk so a large "select all filtered" stays under request URL limits.
+      const ids = parsed.data.seatIds;
+      const chunkSize = 500;
+      for (let index = 0; index < ids.length; index += chunkSize) {
+        const chunk = ids.slice(index, index + chunkSize);
+        const { error: updateError } = await supabase
+          .from('seats')
+          .update(update)
+          .eq('tenant_id', tenantId)
+          .in('id', chunk);
 
-      if (updateError) {
-        setSeatError(updateError.message);
-        return;
+        if (updateError) {
+          setSeatError(updateError.message);
+          return;
+        }
       }
 
       setSeatNotice(`Updated ${parsed.data.seatIds.length.toLocaleString()} seat(s).`);
+      setEditingId(null);
       await loadSeats();
       router.refresh();
     } finally {
@@ -373,6 +488,9 @@ export function SeatManager({
               value={zoneId}
               onChange={(e) => {
                 setZoneId(e.target.value);
+                setRowFilter('ALL');
+                setEditingId(null);
+                setPage(1);
                 setError(null);
                 setNotice(null);
                 setSeatError(null);
@@ -464,13 +582,105 @@ export function SeatManager({
 
       <div className="panel space-y-3 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-medium">Seats ({seats.length.toLocaleString()})</h3>
-          <div className="flex flex-wrap items-center gap-2">
+          <h3 className="font-medium">
+            Seats <span className="text-slate-400">({seats.length.toLocaleString()})</span>
+          </h3>
+          <span className="text-xs text-slate-500">
+            {filtersActive
+              ? `${totalFiltered.toLocaleString()} of ${seats.length.toLocaleString()} shown`
+              : `${filteredSeats.length.toLocaleString()} seats`}
+          </span>
+        </div>
+
+        {seatError && <p className="text-xs text-red-600">{seatError}</p>}
+        {seatNotice && <p className="text-xs text-green-700">{seatNotice}</p>}
+
+        {/* Filters */}
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          <label className="relative">
+            <Search
+              size={14}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                resetView();
+              }}
+              placeholder="Search label, row or number"
+              className="input !pl-8"
+            />
+          </label>
+          <select
+            value={rowFilter}
+            onChange={(e) => {
+              setRowFilter(e.target.value);
+              resetView();
+            }}
+            className="input"
+          >
+            <option value="ALL">All rows</option>
+            {rowOptions.map((row) => (
+              <option key={row} value={row}>
+                Row {row}
+              </option>
+            ))}
+          </select>
+          <select
+            value={typeFilter}
+            onChange={(e) => {
+              setTypeFilter(e.target.value as 'ALL' | SeatType);
+              resetView();
+            }}
+            className="input"
+          >
+            <option value="ALL">All seat types</option>
+            {SeatTypeSchema.options.map((option) => (
+              <option key={option} value={option}>
+                {SEAT_TYPE_LABELS[option]}
+              </option>
+            ))}
+          </select>
+          <div className="flex items-center gap-2">
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value as StatusFilter);
+                resetView();
+              }}
+              className="input flex-1"
+            >
+              <option value="ALL">All statuses</option>
+              <option value="ACTIVE">Active only</option>
+              <option value="INACTIVE">Inactive only</option>
+            </select>
+            {filtersActive ? (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="btn-ghost whitespace-nowrap !px-3 !py-2 text-xs"
+                title="Clear filters"
+              >
+                <RotateCcw size={13} />
+                Clear
+              </button>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Bulk actions */}
+        {selected.size > 0 ? (
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2">
+            <span className="text-xs font-semibold text-sky-800">
+              {selected.size.toLocaleString()} selected
+            </span>
             <select
               value={bulkType}
               onChange={(e) => setBulkType(e.target.value as SeatType)}
-              className="input"
-              disabled={selected.size === 0 || bulkBusy}
+              className="input !w-auto !py-1.5 text-xs"
+              disabled={bulkBusy}
             >
               {SeatTypeSchema.options.map((option) => (
                 <option key={option} value={option}>
@@ -480,130 +690,284 @@ export function SeatManager({
             </select>
             <button
               type="button"
-              disabled={selected.size === 0 || bulkBusy}
+              disabled={bulkBusy}
               onClick={() => void applyBulk({ seatType: bulkType })}
-              className="btn-ghost"
+              className="btn-ghost !px-3 !py-1.5 text-xs"
             >
               Apply type
             </button>
             <button
               type="button"
-              disabled={selected.size === 0 || bulkBusy}
+              disabled={bulkBusy}
               onClick={() => void applyBulk({ isActive: true })}
-              className="btn-ghost"
+              className="btn-ghost !px-3 !py-1.5 text-xs"
             >
               Activate
             </button>
             <button
               type="button"
-              disabled={selected.size === 0 || bulkBusy}
+              disabled={bulkBusy}
               onClick={() => void applyBulk({ isActive: false })}
-              className="btn-ghost"
+              className="btn-ghost !px-3 !py-1.5 text-xs"
             >
               Deactivate
             </button>
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={selectAllFiltered}
+              className="text-xs font-medium text-sky-700 hover:underline"
+            >
+              Select all filtered
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelected(new Set())}
+              className="ml-auto flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-700"
+            >
+              <X size={12} />
+              Clear
+            </button>
           </div>
-        </div>
-
-        {seatError && <p className="text-xs text-red-600">{seatError}</p>}
-        {seatNotice && <p className="text-xs text-green-700">{seatNotice}</p>}
+        ) : null}
 
         {seatsLoading ? (
           <p className="text-sm text-slate-500">Loading seats...</p>
         ) : seats.length === 0 ? (
           <p className="text-sm text-slate-500">No seats in this zone yet.</p>
         ) : (
-          <div className="table-wrap">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th className="px-3 py-2">
-                    <input
-                      type="checkbox"
-                      checked={selected.size === seats.length}
-                      onChange={toggleAll}
-                    />
-                  </th>
-                  <th className="px-3 py-2 font-medium">Row</th>
-                  <th className="px-3 py-2 font-medium">No.</th>
-                  <th className="px-3 py-2 font-medium">Label</th>
-                  <th className="px-3 py-2 font-medium">Type</th>
-                  <th className="px-3 py-2 font-medium">Active</th>
-                  <th className="px-3 py-2 font-medium" />
-                </tr>
-              </thead>
-              <tbody>
-                {seats.map((seat) => {
-                  const draft = drafts[seat.id];
-                  if (!draft) return null;
-                  const dirty =
-                    draft.seatLabel !== seat.seat_label ||
-                    draft.seatType !== seat.seat_type ||
-                    draft.isActive !== seat.is_active;
+          <>
+            <div className="table-wrap max-h-[65vh] overflow-y-auto rounded-xl border border-slate-100">
+              <table className="table">
+                <thead className="sticky top-0 z-10">
+                  <tr>
+                    <th className="w-10 px-3 py-2">
+                      <input
+                        type="checkbox"
+                        checked={pageAllSelected}
+                        onChange={togglePage}
+                        aria-label="Select current page"
+                      />
+                    </th>
+                    <th className="px-3 py-2 font-medium">Seat</th>
+                    <th className="px-3 py-2 font-medium">Row</th>
+                    <th className="px-3 py-2 font-medium">No.</th>
+                    <th className="px-3 py-2 font-medium">Type</th>
+                    <th className="px-3 py-2 font-medium">Status</th>
+                    <th className="px-3 py-2 font-medium" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {pageSeats.map((seat) => {
+                    const draft = drafts[seat.id];
+                    if (!draft) return null;
+                    const editing = editingId === seat.id;
+                    const dirty =
+                      draft.seatLabel !== seat.seat_label ||
+                      draft.seatType !== seat.seat_type ||
+                      draft.isActive !== seat.is_active;
 
-                  return (
-                    <tr key={seat.id}>
-                      <td className="px-3 py-2">
-                        <input
-                          type="checkbox"
-                          checked={selected.has(seat.id)}
-                          onChange={() => toggleSelected(seat.id)}
-                        />
-                      </td>
-                      <td className="px-3 py-2 font-mono text-xs">{seat.row_label}</td>
-                      <td className="px-3 py-2 font-mono text-xs">{seat.seat_number}</td>
-                      <td className="px-3 py-2">
-                        <input
-                          type="text"
-                          value={draft.seatLabel}
-                          onChange={(e) =>
-                            updateDraft(seat.id, { seatLabel: e.target.value })
-                          }
-                          className="input w-24"
-                        />
-                      </td>
-                      <td className="px-3 py-2">
-                        <select
-                          value={draft.seatType}
-                          onChange={(e) =>
-                            updateDraft(seat.id, {
-                              seatType: e.target.value as SeatType,
-                            })
-                          }
-                          className="input"
-                        >
-                          {SeatTypeSchema.options.map((option) => (
-                            <option key={option} value={option}>
-                              {SEAT_TYPE_LABELS[option]}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-                      <td className="px-3 py-2">
-                        <input
-                          type="checkbox"
-                          checked={draft.isActive}
-                          onChange={(e) =>
-                            updateDraft(seat.id, { isActive: e.target.checked })
-                          }
-                        />
-                      </td>
-                      <td className="px-3 py-2">
+                    if (editing) {
+                      return (
+                        <tr key={seat.id} className="bg-sky-50/40">
+                          <td className="px-3 py-2">
+                            <input
+                              type="checkbox"
+                              checked={selected.has(seat.id)}
+                              onChange={() => toggleSelected(seat.id)}
+                            />
+                          </td>
+                          <td className="px-3 py-2">
+                            <input
+                              type="text"
+                              value={draft.seatLabel}
+                              onChange={(e) =>
+                                updateDraft(seat.id, { seatLabel: e.target.value })
+                              }
+                              className="input !w-28 !px-2 !py-1.5 text-sm"
+                              aria-label="Seat label"
+                            />
+                          </td>
+                          <td className="px-3 py-2 font-mono text-xs">{seat.row_label}</td>
+                          <td className="px-3 py-2 font-mono text-xs">{seat.seat_number}</td>
+                          <td className="px-3 py-2">
+                            <select
+                              value={draft.seatType}
+                              onChange={(e) =>
+                                updateDraft(seat.id, {
+                                  seatType: e.target.value as SeatType,
+                                })
+                              }
+                              className="input !py-1.5 text-xs"
+                              aria-label="Seat type"
+                            >
+                              {SeatTypeSchema.options.map((option) => (
+                                <option key={option} value={option}>
+                                  {SEAT_TYPE_LABELS[option]}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                          <td className="px-3 py-2">
+                            <label className="flex items-center gap-1.5 text-xs text-slate-600">
+                              <input
+                                type="checkbox"
+                                checked={draft.isActive}
+                                onChange={(e) =>
+                                  updateDraft(seat.id, { isActive: e.target.checked })
+                                }
+                              />
+                              Active
+                            </label>
+                          </td>
+                          <td className="px-3 py-2">
+                            <div className="flex items-center justify-end gap-1">
+                              <button
+                                type="button"
+                                disabled={!dirty || savingId === seat.id}
+                                onClick={() => void saveSeat(seat)}
+                                className="inline-flex items-center gap-1 rounded-lg bg-pitch px-2.5 py-1.5 text-xs font-semibold text-[color:var(--brand-on-primary,#fff)] disabled:opacity-40"
+                              >
+                                <Check size={13} />
+                                {savingId === seat.id ? 'Saving...' : 'Save'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => cancelEdit(seat)}
+                                disabled={savingId === seat.id}
+                                className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-100"
+                              >
+                                <X size={13} />
+                                Cancel
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    }
+
+                    return (
+                      <tr key={seat.id} className="hover:bg-slate-50/60">
+                        <td className="px-3 py-2">
+                          <input
+                            type="checkbox"
+                            checked={selected.has(seat.id)}
+                            onChange={() => toggleSelected(seat.id)}
+                          />
+                        </td>
+                        <td className="px-3 py-2 font-medium text-slate-800">
+                          {seat.seat_label}
+                        </td>
+                        <td className="px-3 py-2 font-mono text-xs text-slate-500">
+                          {seat.row_label}
+                        </td>
+                        <td className="px-3 py-2 font-mono text-xs text-slate-500">
+                          {seat.seat_number}
+                        </td>
+                        <td className="px-3 py-2">
+                          <Badge tone="neutral" className="!text-[10px]">
+                            {SEAT_TYPE_LABELS[seat.seat_type]}
+                          </Badge>
+                        </td>
+                        <td className="px-3 py-2">
+                          {seat.is_active ? (
+                            <Badge tone="success" className="!text-[10px]">
+                              Active
+                            </Badge>
+                          ) : (
+                            <Badge tone="neutral" className="!text-[10px]">
+                              Inactive
+                            </Badge>
+                          )}
+                        </td>
+                        <td className="px-3 py-2 text-right">
+                          <button
+                            type="button"
+                            onClick={() => startEdit(seat)}
+                            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                          >
+                            <Pencil size={12} />
+                            Edit
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {totalFiltered === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="px-4 py-6 text-center text-sm text-slate-500">
+                        No seats match these filters.{' '}
                         <button
                           type="button"
-                          disabled={!dirty || savingId === seat.id}
-                          onClick={() => void saveSeat(seat)}
-                          className="text-xs font-medium text-slate-600 hover:underline disabled:opacity-40"
+                          onClick={clearFilters}
+                          className="font-medium text-slate-700 hover:underline"
                         >
-                          {savingId === seat.id ? 'Saving...' : dirty ? 'Save' : 'Saved'}
+                          Clear filters
                         </button>
                       </td>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                  ) : null}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination */}
+            {totalFiltered > 0 ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-sm">
+                <span className="text-xs text-slate-500">
+                  Showing {pageStart + 1}–{Math.min(pageStart + pageSize, totalFiltered)} of{' '}
+                  {totalFiltered.toLocaleString()}
+                </span>
+                <div className="flex items-center gap-2">
+                  <label className="flex items-center gap-1.5 text-xs text-slate-500">
+                    Rows
+                    <select
+                      value={pageSize}
+                      onChange={(e) => {
+                        setPageSize(Number(e.target.value));
+                        setPage(1);
+                        setEditingId(null);
+                      }}
+                      className="input !w-auto !py-1.5 text-xs"
+                    >
+                      {PAGE_SIZES.map((size) => (
+                        <option key={size} value={size}>
+                          {size}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPage((current) => Math.max(1, current - 1));
+                      setEditingId(null);
+                    }}
+                    disabled={currentPage <= 1}
+                    className="btn-ghost !px-2 !py-1.5 text-xs"
+                    aria-label="Previous page"
+                  >
+                    <ChevronLeft size={14} />
+                  </button>
+                  <span className="text-xs text-slate-500">
+                    Page {currentPage} of {totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPage((current) => Math.min(totalPages, current + 1));
+                      setEditingId(null);
+                    }}
+                    disabled={currentPage >= totalPages}
+                    className="btn-ghost !px-2 !py-1.5 text-xs"
+                    aria-label="Next page"
+                  >
+                    <ChevronRight size={14} />
+                  </button>
+                </div>
+              </div>
+            ) : null}
+          </>
         )}
       </div>
     </div>
